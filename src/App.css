@@ -1,0 +1,610 @@
+/* .cathead {
+  background-color: var(--main-color);
+  color: var(--second-color);
+  text-align: center;
+  padding: 25px;
+}
+
+.cathead h1 {
+  font-size: 28px;
+  margin-bottom: 10px;
+}
+
+.cathead p {
+  font-size: 16px;
+} */
+
+
+
+.cathead {
+  background-image:
+    linear-gradient(rgba(0, 0, 0, 0.45), rgba(0, 0, 0, 0.45)),
+    url('/images/navheadback.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+
+  color: var(--second-color);
+  padding: 15px 30px;
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 150px;
+}
+
+.cathead img {
+  width: 170px;
+  height: 170px;
+  object-fit: contain;
+}
+
+.cathead1 {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  text-align: center;
+}
+
+.cathead h1 {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 60px;
+  font-weight: bold;
+  text-align: center;
+  width: 100%;
+}
+
+.cathead1 p {
+  font-size: 16px;
+  margin-top: 5px;
+}
+
+
+ 
+
+
+.cat1 {
+  background-color: var(--second-color);
+  color: var(--text-color);
+  text-align: center;
+  padding: 60px 20px;
+  margin: 20px;
+  border-radius: 8px;
+}
+
+.cat1 h2 {
+  color: var(--main-color);
+  margin-bottom: 15px;
+  font-size: 25px;
+}
+
+.cat1 p {
+  font-size: 16px;
+}
+
+.catfoot {
+  background-color: var(--main-color);
+  color: var(--second-color);
+  text-align: center;
+  padding: 20px;
+  margin-top: 30px;
+}
+
+
+.catnav {
+  background-color: var(--second-color);
+  padding: 20px;
+  display: flex;
+  justify-content: center;
+  gap: 30px;
+  flex-wrap: wrap;
+}
+
+.catnav a {
+  color: var(--main-color);
+  text-decoration: none;
+  font-weight: bold;
+}
+
+.catnav a:hover {
+  color: var(--accent-color);
+}
+
+.cat2,
+.cat3,
+.cat4,
+.cat5 {
+  background-color: var(--second-color);
+  color: var(--text-color);
+  padding: 50px 20px;
+  margin: 20px;
+  text-align: center;
+  border-radius: 8px;
+}
+
+.cat2 h2,
+.cat3 h2,
+.cat4 h2,
+.cat5 h2 {
+  color: var(--main-color);
+  margin-bottom: 15px;
+}
+
+
+
+.cat2 form {
+  max-width: 450px;
+  margin: 25px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.cat2 input {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%;
+}
+
+.cat2 button {
+  background-color: var(--main-color);
+  color: var(--second-color);
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+
+.catstudent {
+  max-width: 600px;
+  margin: 25px auto;
+}
+
+.catstudent1 {
+  background-color: var(--second-color);
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  text-align: left;
+  border: 1px solid #ccc;
+}
+
+.catstudent1 p {
+  margin: 8px 0;
+}
+
+
+.catstudent {
+  max-width: 600px;
+  margin: 25px auto;
+}
+
+.catstudent1 {
+  background-color: var(--second-color);
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  text-align: left;
+  border: 1px solid #ccc;
+}
+
+.catstudent1 p {
+  margin: 8px 0;
+}
+
+.cat2>input {
+  padding: 12px;
+  width: 100%;
+  max-width: 600px;
+  margin: 20px auto;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+
+.catteacher {
+  max-width: 600px;
+  margin: 25px auto;
+}
+
+.catteacher1 {
+  background-color: var(--second-color);
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  text-align: left;
+  border: 1px solid #ccc;
+}
+
+.catteacher1 p {
+  margin: 8px 0;
+}
+
+.cat3 form {
+  max-width: 450px;
+  margin: 25px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.cat3 input {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%;
+}
+
+.cat3 button {
+  background-color: var(--main-color);
+  color: var(--second-color);
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+
+
+.cat3>input {
+  padding: 12px;
+  width: 100%;
+  max-width: 600px;
+  margin: 20px auto;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+
+
+.cat4 form {
+  max-width: 450px;
+  margin: 25px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.cat4 input {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%;
+}
+
+.cat4 button {
+  background-color: var(--main-color);
+  color: var(--second-color);
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.catclass {
+  max-width: 600px;
+  margin: 25px auto;
+}
+
+.catclass1 {
+  background-color: var(--second-color);
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  text-align: left;
+  border: 1px solid #ccc;
+}
+
+.catclass1 p {
+  margin: 8px 0;
+}
+
+
+
+.cat4>input {
+  padding: 12px;
+  width: 100%;
+  max-width: 600px;
+  margin: 20px auto;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+.cat5 form {
+  max-width: 450px;
+  margin: 25px auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: left;
+}
+
+.cat5 input {
+  padding: 12px;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+  width: 100%;
+}
+
+.cat5 button {
+  background-color: var(--main-color);
+  color: var(--second-color);
+  padding: 12px;
+  border: none;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+.catresult {
+  max-width: 600px;
+  margin: 25px auto;
+}
+
+.catresult1 {
+  background-color: var(--second-color);
+  padding: 15px;
+  margin-bottom: 15px;
+  border-radius: 5px;
+  text-align: left;
+  border: 1px solid #ccc;
+}
+
+.catresult1 p {
+  margin: 8px 0;
+}
+
+.cat5>input {
+  padding: 12px;
+  width: 100%;
+  max-width: 600px;
+  margin: 20px auto;
+  border: 1px solid #ccc;
+  border-radius: 5px;
+}
+
+
+.catwelcome {
+  font-size: 20px;
+  font-weight: bold;
+  margin: 15px 0;
+}
+
+.catdash {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  max-width: 900px;
+  margin: 30px auto;
+}
+
+.catdash1 {
+  background-color: var(--second-color);
+  padding: 25px;
+  border-radius: 8px;
+  border: 1px solid #ccc;
+  text-align: left;
+}
+
+.catdash1 h3 {
+  color: var(--main-color);
+  margin-bottom: 12px;
+}
+
+.catdash1 p {
+  margin-bottom: 15px;
+}
+
+.catdash1 a {
+  color: var(--main-color);
+  font-weight: bold;
+  text-decoration: none;
+}
+
+.catdash1 a:hover {
+  color: var(--accent-color);
+}
+
+@media (max-width: 600px) {
+  .catdash {
+    grid-template-columns: 1fr;
+  }
+}
+
+
+.cat6 {
+  background-color: var(--second-color);
+  color: var(--text-color);
+  padding: 30px;
+  margin: 25px auto;
+  max-width: 900px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.cat6 h2,
+.cat6 h3 {
+  color: var(--main-color);
+  margin-bottom: 20px;
+}
+
+.cat6 form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.cat6 input,
+.cat6 select {
+  padding: 12px;
+  width: 100%;
+}
+
+.cat6 button {
+  padding: 12px;
+  background-color: var(--main-color);
+  color: var(--second-color);
+  border: none;
+  cursor: pointer;
+}
+
+.catattendance {
+  background-color: var(--background-color);
+  padding: 15px;
+  margin: 15px auto;
+  max-width: 500px;
+  text-align: left;
+  border-radius: 6px;
+}
+
+
+.cat6 > input {
+  padding: 12px;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: 20px;
+}
+
+.catattendance button {
+  padding: 8px 15px;
+  margin: 10px 5px 0 0;
+  cursor: pointer;
+}
+
+
+.cat7 {
+  background-color: var(--second-color);
+  color: var(--text-color);
+  padding: 30px;
+  margin: 25px auto;
+  max-width: 900px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.cat7 h2,
+.cat7 h3 {
+  color: var(--main-color);
+  margin-bottom: 20px;
+}
+
+.cat7 form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.cat7 input {
+  padding: 12px;
+  width: 100%;
+}
+
+.cat7 button {
+  padding: 12px;
+  background-color: var(--main-color);
+  color: var(--second-color);
+  border: none;
+  cursor: pointer;
+}
+
+.catpayment {
+  background-color: var(--background-color);
+  padding: 15px;
+  margin: 15px auto;
+  max-width: 500px;
+  text-align: left;
+  border-radius: 6px;
+}
+
+.cat7 > input {
+  padding: 12px;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: 20px;
+}
+
+.catpayment button {
+  padding: 8px 15px;
+  margin: 10px 5px 0 0;
+  cursor: pointer;
+}
+
+
+.cat8 {
+  background-color: var(--second-color);
+  color: var(--text-color);
+  padding: 30px;
+  margin: 25px auto;
+  max-width: 900px;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.cat8 h2,
+.cat8 h3 {
+  color: var(--main-color);
+  margin-bottom: 20px;
+}
+
+.cat8 form {
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  max-width: 500px;
+  margin: 20px auto;
+}
+
+.cat8 input,
+.cat8 select {
+  padding: 12px;
+  width: 100%;
+}
+
+.cat8 label {
+  text-align: left;
+  font-weight: bold;
+}
+
+.cat8 button {
+  padding: 12px;
+  background-color: var(--main-color);
+  color: var(--second-color);
+  border: none;
+  cursor: pointer;
+}
+
+.cattimetable {
+  background-color: var(--background-color);
+  padding: 15px;
+  margin: 15px auto;
+  max-width: 500px;
+  text-align: left;
+  border-radius: 6px;
+}
+
+
+.cat8 > input {
+  padding: 12px;
+  width: 100%;
+  max-width: 500px;
+  margin-bottom: 20px;
+}
+
+.cattimetable button {
+  padding: 8px 15px;
+  margin: 10px 5px 0 0;
+  cursor: pointer;
+}
+
+
+

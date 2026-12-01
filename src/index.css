@@ -1,0 +1,20 @@
+
+:root {
+  --main-color: navy;
+  --second-color: white;
+  --text-color: black;
+  --background-color: #f5f5f5;
+  --accent-color: #d4af37;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background-color: var(--background-color);
+  color: var(--text-color);
+}
