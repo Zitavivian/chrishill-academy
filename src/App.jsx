@@ -21,20 +21,26 @@ function App() {
     <BrowserRouter>
       <Cathead />
 
-      <Catnav />
+      <div className="catlayout">
 
-      <Routes>
-        <Route path="/" element={<Home />} />
-        <Route path="/students" element={<Students />} />
-        <Route path="/teachers" element={<Teachers />} />
-        <Route path="/classes" element={<Classes />} />
-        <Route path="/results" element={<Results />} />
-        <Route path="/attendance" element={<Attendance />} />
-        <Route path="/fees" element={<Fees />} />
-        <Route path="/timetable" element={<Timetable />} />
-      </Routes>
+        <Catnav />
 
-      <Catfoot />
+        <main className="catcontent">
+          <Routes>
+            <Route path="/" element={<Home />} />
+            <Route path="/students" element={<Students />} />
+            <Route path="/teachers" element={<Teachers />} />
+            <Route path="/classes" element={<Classes />} />
+            <Route path="/results" element={<Results />} />
+            <Route path="/attendance" element={<Attendance />} />
+            <Route path="/fees" element={<Fees />} />
+            <Route path="/timetable" element={<Timetable />} />
+          </Routes>
+
+          <Catfoot />
+        </main>
+
+      </div>
     </BrowserRouter>
   );
 }

@@ -1,7 +1,9 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 function Classes() {
+
+    const API_URL = 'http://localhost:5000/api/classes';
 
     const [classname, setClassname] = useState('');
     const [classteacher, setClassteacher] = useState('');
@@ -9,63 +11,137 @@ function Classes() {
     const [classes, setClasses] = useState([]);
 
     const [editId, setEditId] = useState(null);
-
     const [search, setSearch] = useState('');
 
-    function handleSubmit(event) {
-        event.preventDefault();
+    // GET: Retrieve classes from MySQL
+    useEffect(() => {
 
-        if (editId === null) {
+        async function fetchClasses() {
+            try {
+                const response = await fetch(API_URL);
+                const data = await response.json();
 
-            const newClass = {
-                id: Date.now(),
-                name: classname,
-                teacher: classteacher
-            };
-
-            setClasses([...classes, newClass]);
-
-        } else {
-
-            const updatedClasses = classes.map((schoolclass) => {
-                if (schoolclass.id === editId) {
-                    return {
-                        ...schoolclass,
-                        name: classname,
-                        teacher: classteacher
-                    };
+                if (!response.ok) {
+                    throw new Error(data.message || 'Could not retrieve classes');
                 }
 
-                return schoolclass;
-            });
+                setClasses(
+                    Array.isArray(data.classes) ? data.classes : []
+                );
 
-            setClasses(updatedClasses);
-            setEditId(null);
+            } catch (error) {
+                console.error('Error retrieving classes:', error);
+                alert('Could not load classes. Check that your backend is running.');
+            }
         }
 
-        setClassname('');
-        setClassteacher('');
+        fetchClasses();
+
+    }, []);
+
+    // POST and PUT: Add or update a class
+    async function handleSubmit(event) {
+        event.preventDefault();
+
+        const classData = {
+            name: classname,
+            teacher: classteacher
+        };
+
+        try {
+
+            const url = editId === null
+                ? API_URL
+                : `${API_URL}/${editId}`;
+
+            const response = await fetch(url, {
+                method: editId === null ? 'POST' : 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(classData)
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Unable to save class');
+            }
+
+            if (editId === null) {
+
+                setClasses([...classes, data.schoolclass]);
+                alert('Class registered successfully!');
+
+            } else {
+
+                setClasses(
+                    classes.map((schoolclass) =>
+                        schoolclass.id === editId
+                            ? data.schoolclass
+                            : schoolclass
+                    )
+                );
+
+                alert('Class updated successfully!');
+                setEditId(null);
+            }
+
+            setClassname('');
+            setClassteacher('');
+
+        } catch (error) {
+            console.error('Error saving class:', error);
+            alert(error.message);
+        }
     }
 
+    // Load class details into the form
     function handleEdit(schoolclass) {
         setClassname(schoolclass.name);
         setClassteacher(schoolclass.teacher);
         setEditId(schoolclass.id);
     }
 
-    function handleDelete(id) {
-        const remainingClasses = classes.filter((schoolclass) => {
-            return schoolclass.id !== id;
-        });
+    // DELETE: Remove a class from MySQL
+    async function handleDelete(id) {
 
-        setClasses(remainingClasses);
+        if (!window.confirm('Are you sure you want to delete this class?')) {
+            return;
+        }
+
+        try {
+
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Unable to delete class');
+            }
+
+            setClasses(
+                classes.filter((schoolclass) => schoolclass.id !== id)
+            );
+
+            alert('Class deleted successfully!');
+
+        } catch (error) {
+            console.error('Error deleting class:', error);
+            alert(error.message);
+        }
     }
 
+    // SEARCH: Filter classes
     const filteredClasses = classes.filter((schoolclass) => {
+
         return (
             schoolclass.name.toLowerCase().includes(search.toLowerCase()) ||
             schoolclass.teacher.toLowerCase().includes(search.toLowerCase())
         );
+
     });
 
     return (

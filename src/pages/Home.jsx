@@ -44,6 +44,24 @@ function Home() {
           <Link to="/results">Manage Results</Link>
         </div>
 
+        <div className="catdash1">
+          <h3>Attendance</h3>
+          <p>Record and manage student attendance.</p>
+          <Link to="/attendance">Manage Attendance</Link>
+        </div>
+
+        <div className="catdash1">
+          <h3>Fees</h3>
+          <p>Manage school fees and payments.</p>
+          <Link to="/fees">Manage Fees</Link>
+        </div>
+
+        <div className="catdash1">
+          <h3>Timetable</h3>
+          <p>Organise class timetables and lessons.</p>
+          <Link to="/timetable">Manage Timetable</Link>
+        </div>
+
       </div>
 
     </section>

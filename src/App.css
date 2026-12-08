@@ -45,7 +45,7 @@
   text-align: center;
 }
 
-.cathead h1 {
+.cathead h2 {
   position: absolute;
   left: 50%;
   top: 50%;
@@ -60,6 +60,20 @@
   font-size: 16px;
   margin-top: 5px;
 }
+
+/* .cathead {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.cathead {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  z-index: 1000;
+  box-sizing: border-box;
+} */
 
 
  
@@ -93,23 +107,32 @@
 }
 
 
+
+
 .catnav {
-  background-color: var(--second-color);
-  padding: 20px;
+  background-color: var(--main-color);
+  width: 200px;
+  min-width: 200px;
+  min-height: 100%;
+  padding: 25px 15px;
+
   display: flex;
-  justify-content: center;
-  gap: 30px;
-  flex-wrap: wrap;
+  flex-direction: column;
+  gap: 12px;
 }
 
 .catnav a {
-  color: var(--main-color);
+  color: var(--second-color);
   text-decoration: none;
   font-weight: bold;
+  padding: 14px 15px;
+  border-radius: 6px;
+  display: block;
 }
 
 .catnav a:hover {
-  color: var(--accent-color);
+  background-color: var(--accent-color);
+  color: var(--main-color);
 }
 
 .cat2,
@@ -385,7 +408,7 @@
 }
 
 .catdash1 {
-  background-color: var(--second-color);
+  background-color: var(--main-color);
   padding: 25px;
   border-radius: 8px;
   border: 1px solid #ccc;
@@ -393,7 +416,7 @@
 }
 
 .catdash1 h3 {
-  color: var(--main-color);
+  color: var(--second-color);
   margin-bottom: 12px;
 }
 
@@ -402,7 +425,7 @@
 }
 
 .catdash1 a {
-  color: var(--main-color);
+  color: var(--second-color);
   font-weight: bold;
   text-decoration: none;
 }
@@ -606,5 +629,272 @@
   cursor: pointer;
 }
 
+/* MAIN PAGE LAYOUT */
+
+.catlayout {
+  display: flex;
+  align-items: stretch;
+  min-height: calc(100vh - 200px);
+}
+
+.catcontent {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.catfoot {
+  margin-top: auto;
+}
+
+ /* catdash */
+.catdash .catdash1 p {
+  color: white;
+}
+
+/* ASH GREY DASHBOARD CARDS */
+
+.catdash .catdash1 {
+  background-color: #737783 !important;
+}
+
+.catdash .catdash1 h3,
+.catdash .catdash1 p,
+.catdash .catdash1 a {
+  color: white;
+}
+
+.catdash .catdash1 a:hover {
+  color: var(--accent-color);
+}
+
+/* =================================
+   FEES NAVIGATION PAGE TABLE
+================================= */
+
+.catfees .catpayment table {
+    width: 100%;
+    border-collapse: collapse;
+    background: #737783;
+}
+
+.catfees .catpayment table th,
+.catfees .catpayment table td {
+    color: navy;
+    border: 1px solid var(--main-color);
+    padding: 14px;
+    text-align: left;
+}
+
+.catfees .catpayment table th {
+    font-weight: bold;
+}
+
+.catfees .catpayment table tbody tr:hover {
+    background: #9297a1;
+}
+
+.catfees .catpayment table button {
+    background: var(--main-color);
+    color: white;
+    border: none;
+    padding: 8px 10px;
+    margin: 3px;
+    border-radius: 5px;
+    cursor: pointer;
+}
+
+.catfees .catpayment table button:hover {
+    background: var(--accent-color);
+    color: navy;
+}
 
 
+
+/* =================================
+   EXPAND FEES NAVIGATION PAGE
+================================= */
+
+.catfees {
+    width: 95%;
+    max-width: 1600px;
+    margin: 20px auto;
+    padding: 30px;
+    box-sizing: border-box;
+}
+
+.catfees .catpayment {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 25px;
+    margin-bottom: 25px;
+}
+
+.catfees table {
+    width: 100%;
+}
+
+
+/* ======================================
+   TIMETABLE PAGE
+====================================== */
+
+.cattimetable {
+    width: 95%;
+    max-width: 1600px;
+    margin: 25px auto;
+    padding: 25px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 12px;
+    box-sizing: border-box;
+    overflow-x: auto;
+}
+
+.cattimetable h2 {
+    color: var(--main-color);
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.cattimetable h3 {
+    color: var(--main-color);
+    margin-bottom: 15px;
+}
+
+/* FORM */
+
+/* .cattimetable form {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-bottom: 30px;
+    padding: 20px;
+    background: #f2f4f8;
+    border-radius: 10px;
+} */
+
+.cattimetable input,
+.cattimetable select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #cbd2dc;
+    border-radius: 6px;
+    box-sizing: border-box;
+    color: var(--main-color);
+    font-size: 15px;
+}
+
+.cattimetable input:focus,
+.cattimetable select:focus {
+    outline: 2px solid var(--accent-color);
+    border-color: var(--accent-color);
+}
+
+/* BUTTONS */
+
+.cattimetable button {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 6px;
+    background: var(--main-color);
+    color: white;
+    cursor: pointer;
+    font-weight: bold;
+    margin: 3px;
+}
+
+.cattimetable button:hover {
+    background: var(--accent-color);
+}
+
+.cattimetable button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+/* CLASS FILTER */
+
+.cattimetable .cattimetablefilter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.cattimetable .cattimetablefilter select,
+.cattimetable .cattimetablefilter input {
+    max-width: 300px;
+}
+
+/* TIMETABLE GRID */
+
+.cattimetable table {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    text-align: center;
+    background: white;
+}
+
+.cattimetable th {
+    background: var(--main-color);
+    color: white;
+    padding: 15px 10px;
+    border: 1px solid #d5dbe4;
+}
+
+.cattimetable td {
+    padding: 12px 8px;
+    border: 1px solid #d5dbe4;
+    color: var(--main-color);
+    vertical-align: middle;
+}
+
+.cattimetable td:first-child {
+    background: #eef1f6;
+    font-weight: bold;
+}
+
+.cattimetable tr:nth-child(even) td:not(:first-child) {
+    background: #f8f9fb;
+}
+
+/* LESSON DETAILS */
+
+.cattimetable td strong {
+    display: block;
+    color: var(--main-color);
+    margin-bottom: 5px;
+}
+
+.cattimetable td span {
+    display: block;
+    margin-bottom: 7px;
+    color: #555;
+}
+
+/* RESPONSIVE DESIGN */
+
+@media (max-width: 768px) {
+    .cattimetable {
+        width: 98%;
+        padding: 12px;
+    }
+
+    .cattimetable form {
+        grid-template-columns: 1fr;
+        padding: 15px;
+    }
+
+    .cattimetable .cattimetablefilter {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .cattimetable .cattimetablefilter select,
+    .cattimetable .cattimetablefilter input {
+        max-width: 100%;
+    }
+}

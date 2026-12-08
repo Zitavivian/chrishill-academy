@@ -1,141 +1,225 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+
+const API_URL = 'http://localhost:5000/api/attendance';
 
 function Attendance() {
-  const [studentname, setStudentname] = useState('');
-  const [studentclass, setStudentclass] = useState('');
-  const [date, setDate] = useState('');
-  const [status, setStatus] = useState('Present');
+    const [studentname, setStudentname] = useState('');
+    const [studentclass, setStudentclass] = useState('');
+    const [date, setDate] = useState('');
+    const [status, setStatus] = useState('Present');
 
-  const [attendance, setAttendance] = useState([]);
-  const [editId, setEditId] = useState(null);
-  const [search, setSearch] = useState('');
+    const [attendance, setAttendance] = useState([]);
+    const [editId, setEditId] = useState(null);
+    const [search, setSearch] = useState('');
+    const [loading, setLoading] = useState(true);
 
-  function handleSubmit(e) {
-    e.preventDefault();
+    // GET: Load attendance records from MySQL
+    useEffect(() => {
+        fetchAttendance();
+    }, []);
 
-    if (editId !== null) {
-      const updatedAttendance = attendance.map((record) =>
-        record.id === editId
-          ? { ...record, studentname, studentclass, date, status }
-          : record
-      );
+    async function fetchAttendance() {
+        try {
+            const response = await fetch(API_URL);
+            const data = await response.json();
 
-      setAttendance(updatedAttendance);
-      setEditId(null);
-    } else {
-      const newAttendance = {
-        id: Date.now(),
-        studentname,
-        studentclass,
-        date,
-        status
-      };
+            if (!response.ok) {
+                throw new Error(data.message || 'Unable to load attendance');
+            }
 
-      setAttendance([...attendance, newAttendance]);
+            setAttendance(data.attendance || []);
+        } catch (error) {
+            console.error('Attendance loading error:', error.message);
+            alert('Unable to load attendance records. Please check your backend.');
+        } finally {
+            setLoading(false);
+        }
     }
 
-    setStudentname('');
-    setStudentclass('');
-    setDate('');
-    setStatus('Present');
-  }
-
-  function handleEdit(record) {
-    setStudentname(record.studentname);
-    setStudentclass(record.studentclass);
-    setDate(record.date);
-    setStatus(record.status);
-    setEditId(record.id);
-  }
-
-  function handleDelete(id) {
-    setAttendance(attendance.filter((record) => record.id !== id));
-
-    if (editId === id) {
-      setEditId(null);
-      setStudentname('');
-      setStudentclass('');
-      setDate('');
-      setStatus('Present');
+    function resetForm() {
+        setStudentname('');
+        setStudentclass('');
+        setDate('');
+        setStatus('Present');
+        setEditId(null);
     }
-  }
 
-  const filteredAttendance = attendance.filter((record) =>
-    record.studentname.toLowerCase().includes(search.toLowerCase()) ||
-    record.studentclass.toLowerCase().includes(search.toLowerCase()) ||
-    record.status.toLowerCase().includes(search.toLowerCase())
-  );
+    // POST and PUT: Save or update attendance
+    async function handleSubmit(e) {
+        e.preventDefault();
 
-  return (
-    <section className="cat6">
-      <h2>Attendance Management</h2>
+        const attendanceData = {
+            studentname,
+            studentclass,
+            date,
+            status
+        };
 
-      <form onSubmit={handleSubmit}>
-        <input
-          type="text"
-          placeholder="Student Name"
-          value={studentname}
-          onChange={(e) => setStudentname(e.target.value)}
-          required
-        />
+        try {
+            const url = editId !== null
+                ? `${API_URL}/${editId}`
+                : API_URL;
 
-        <input
-          type="text"
-          placeholder="Student Class"
-          value={studentclass}
-          onChange={(e) => setStudentclass(e.target.value)}
-          required
-        />
+            const response = await fetch(url, {
+                method: editId !== null ? 'PUT' : 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(attendanceData)
+            });
 
-        <input
-          type="date"
-          value={date}
-          onChange={(e) => setDate(e.target.value)}
-          required
-        />
+            const data = await response.json();
 
-        <select
-          value={status}
-          onChange={(e) => setStatus(e.target.value)}
-        >
-          <option value="Present">Present</option>
-          <option value="Absent">Absent</option>
-          <option value="Late">Late</option>
-        </select>
+            if (!response.ok) {
+                throw new Error(data.message || 'Unable to save attendance');
+            }
 
-        <button type="submit">
-          {editId !== null ? 'Update Attendance' : 'Record Attendance'}
-        </button>
-      </form>
+            alert(data.message);
 
-      <h3>Attendance Records</h3>
+            resetForm();
+            await fetchAttendance();
 
-      <input
-        type="text"
-        placeholder="Search by student, class or status"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-      />
+        } catch (error) {
+            console.error('Attendance saving error:', error.message);
+            alert(error.message);
+        }
+    }
 
-      {filteredAttendance.map((record) => (
-        <div className="catattendance" key={record.id}>
-          <p>Student: {record.studentname}</p>
-          <p>Class: {record.studentclass}</p>
-          <p>Date: {record.date}</p>
-          <p>Status: {record.status}</p>
+    // Edit attendance
+    function handleEdit(record) {
+        setStudentname(record.studentname);
+        setStudentclass(record.studentclass);
+        setDate(String(record.date).slice(0, 10));
+        setStatus(record.status);
+        setEditId(record.id);
+    }
 
-          <button onClick={() => handleEdit(record)}>
-            Edit
-          </button>
+    // DELETE: Remove attendance
+    async function handleDelete(id) {
+        const confirmDelete = window.confirm(
+            'Are you sure you want to delete this attendance record?'
+        );
 
-          <button onClick={() => handleDelete(record.id)}>
-            Delete
-          </button>
-        </div>
-      ))}
-    </section>
-  );
+        if (!confirmDelete) {
+            return;
+        }
+
+        try {
+            const response = await fetch(`${API_URL}/${id}`, {
+                method: 'DELETE'
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(data.message || 'Unable to delete attendance');
+            }
+
+            alert(data.message);
+
+            if (editId === id) {
+                resetForm();
+            }
+
+            await fetchAttendance();
+
+        } catch (error) {
+            console.error('Attendance deletion error:', error.message);
+            alert(error.message);
+        }
+    }
+
+    // Search attendance records
+    const filteredAttendance = attendance.filter((record) =>
+        record.studentname.toLowerCase().includes(search.toLowerCase()) ||
+        record.studentclass.toLowerCase().includes(search.toLowerCase()) ||
+        record.status.toLowerCase().includes(search.toLowerCase())
+    );
+
+    return (
+        <section className="cat6">
+            <h2>Attendance Management</h2>
+
+            <form onSubmit={handleSubmit}>
+                <input
+                    type="text"
+                    placeholder="Student Name"
+                    value={studentname}
+                    onChange={(e) => setStudentname(e.target.value)}
+                    required
+                />
+
+                <input
+                    type="text"
+                    placeholder="Student Class"
+                    value={studentclass}
+                    onChange={(e) => setStudentclass(e.target.value)}
+                    required
+                />
+
+                <input
+                    type="date"
+                    value={date}
+                    onChange={(e) => setDate(e.target.value)}
+                    required
+                />
+
+                <select
+                    value={status}
+                    onChange={(e) => setStatus(e.target.value)}
+                >
+                    <option value="Present">Present</option>
+                    <option value="Absent">Absent</option>
+                    <option value="Late">Late</option>
+                </select>
+
+                <button type="submit">
+                    {editId !== null
+                        ? 'Update Attendance'
+                        : 'Record Attendance'}
+                </button>
+
+                {editId !== null && (
+                    <button type="button" onClick={resetForm}>
+                        Cancel Edit
+                    </button>
+                )}
+            </form>
+
+            <h3>Attendance Records</h3>
+
+            <input
+                type="text"
+                placeholder="Search by student, class or status"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+            />
+
+            {loading ? (
+                <p>Loading attendance records...</p>
+            ) : filteredAttendance.length === 0 ? (
+                <p>No attendance records found.</p>
+            ) : (
+                filteredAttendance.map((record) => (
+                    <div className="catattendance" key={record.id}>
+                        <p>Student: {record.studentname}</p>
+                        <p>Class: {record.studentclass}</p>
+                        <p>Date: {String(record.date).slice(0, 10)}</p>
+                        <p>Status: {record.status}</p>
+
+                        <button onClick={() => handleEdit(record)}>
+                            Edit
+                        </button>
+
+                        <button onClick={() => handleDelete(record.id)}>
+                            Delete
+                        </button>
+                    </div>
+                ))
+            )}
+        </section>
+    );
 }
 
 export default Attendance;
