@@ -1,7 +1,8 @@
 
 import { useState, useEffect } from 'react';
+import API_BASE_URL from '../api';
 
-const API_URL = 'http://localhost:5000/api/results';
+const API_URL = `${API_BASE_URL}/api/results`;
 
 function Results() {
 

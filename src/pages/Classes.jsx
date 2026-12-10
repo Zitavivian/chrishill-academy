@@ -1,9 +1,10 @@
 
 import { useState, useEffect } from 'react';
+import API_BASE_URL from '../api';
 
 function Classes() {
 
-    const API_URL = 'http://localhost:5000/api/classes';
+    const API_URL = `${API_BASE_URL}/api/classes`;
 
     const [classname, setClassname] = useState('');
     const [classteacher, setClassteacher] = useState('');

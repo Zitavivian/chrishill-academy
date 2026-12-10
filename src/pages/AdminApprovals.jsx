@@ -1,6 +1,7 @@
 
 import { useEffect, useState } from 'react';
 import './AdminApprovals.css';
+import API_BASE_URL from '../api';
 
 function AdminApprovals() {
     const [accounts, setAccounts] = useState([]);
@@ -18,13 +19,15 @@ function AdminApprovals() {
         user = null;
     }
 
+    const API_URL = `${API_BASE_URL}/api`;
+
     const fetchPendingAccounts = async () => {
         setLoading(true);
         setMessage('');
 
         try {
             const response = await fetch(
-                'http://localhost:5000/api/admin/pending-accounts',
+                `${API_URL}/admin/pending-accounts`,
                 {
                     headers: {
                         Authorization: `Bearer ${token}`
@@ -62,7 +65,7 @@ function AdminApprovals() {
 
         try {
             const response = await fetch(
-                `http://localhost:5000/api/admin/accounts/${accountId}/status`,
+                `${API_URL}/admin/accounts/${accountId}/status`,
                 {
                     method: 'PUT',
                     headers: {

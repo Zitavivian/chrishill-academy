@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from 'react';
+import API_BASE_URL from '../api';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = `${API_BASE_URL}/api`;
 
 const SCHOOL_CLASSES = [
     'JSS 1',
@@ -14,21 +15,14 @@ const SCHOOL_CLASSES = [
 
 function Students() {
     const [students, setStudents] = useState([]);
-
     const [studentname, setStudentname] = useState('');
     const [studentclass, setStudentclass] = useState('');
     const [admissionNumber, setAdmissionNumber] = useState('');
     const [email, setEmail] = useState('');
-
     const [editId, setEditId] = useState(null);
     const [search, setSearch] = useState('');
-
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
-
-    // ======================================
-    // LOGIN TOKEN
-    // ======================================
 
     function getHeaders(includeContentType = false) {
         const token = sessionStorage.getItem('token');
@@ -44,10 +38,6 @@ function Students() {
         return headers;
     }
 
-    // ======================================
-    // GET ALL STUDENTS FROM MYSQL
-    // ======================================
-
     async function fetchStudents() {
         try {
             const response = await fetch(`${API_URL}/students`, {
@@ -57,13 +47,10 @@ function Students() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(
-                    data.message || 'Unable to retrieve students'
-                );
+                throw new Error(data.message || 'Unable to retrieve students');
             }
 
             setStudents(data.students || []);
-
         } catch (error) {
             console.error(error.message);
             alert(error.message);
@@ -75,10 +62,6 @@ function Students() {
     useEffect(() => {
         fetchStudents();
     }, []);
-
-    // ======================================
-    // REGISTER OR UPDATE STUDENT
-    // ======================================
 
     async function handleSubmit(e) {
         e.preventDefault();
@@ -116,16 +99,12 @@ function Students() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(
-                    data.message || 'Unable to save student'
-                );
+                throw new Error(data.message || 'Unable to save student');
             }
 
             alert(data.message);
-
             handleCancel();
             await fetchStudents();
-
         } catch (error) {
             console.error(error.message);
             alert(error.message);
@@ -133,10 +112,6 @@ function Students() {
             setSaving(false);
         }
     }
-
-    // ======================================
-    // EDIT STUDENT
-    // ======================================
 
     function handleEdit(student) {
         setStudentname(student.name);
@@ -151,10 +126,6 @@ function Students() {
         });
     }
 
-    // ======================================
-    // CANCEL EDITING
-    // ======================================
-
     function handleCancel() {
         setStudentname('');
         setStudentclass('');
@@ -162,10 +133,6 @@ function Students() {
         setEmail('');
         setEditId(null);
     }
-
-    // ======================================
-    // DELETE STUDENT
-    // ======================================
 
     async function handleDelete(id) {
         const confirmDelete = window.confirm(
@@ -175,20 +142,15 @@ function Students() {
         if (!confirmDelete) return;
 
         try {
-            const response = await fetch(
-                `${API_URL}/students/${id}`,
-                {
-                    method: 'DELETE',
-                    headers: getHeaders()
-                }
-            );
+            const response = await fetch(`${API_URL}/students/${id}`, {
+                method: 'DELETE',
+                headers: getHeaders()
+            });
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(
-                    data.message || 'Unable to delete student'
-                );
+                throw new Error(data.message || 'Unable to delete student');
             }
 
             alert(data.message);
@@ -198,16 +160,11 @@ function Students() {
             }
 
             await fetchStudents();
-
         } catch (error) {
             console.error(error.message);
             alert(error.message);
         }
     }
-
-    // ======================================
-    // SEARCH STUDENTS
-    // ======================================
 
     const filteredStudents = students.filter(student =>
         `${student.name} ${student.studentclass} ${student.admission_number || ''} ${student.email || ''}`
@@ -215,17 +172,11 @@ function Students() {
             .includes(search.toLowerCase())
     );
 
-    // ======================================
-    // PAGE DISPLAY
-    // ======================================
-
     return (
         <section className="cat2">
-
             <h2>Student Registration</h2>
 
             <form onSubmit={handleSubmit}>
-
                 <label>Student Name</label>
 
                 <input
@@ -246,10 +197,7 @@ function Students() {
                     <option value="">Select Class</option>
 
                     {SCHOOL_CLASSES.map(schoolClass => (
-                        <option
-                            key={schoolClass}
-                            value={schoolClass}
-                        >
+                        <option key={schoolClass} value={schoolClass}>
                             {schoolClass}
                         </option>
                     ))}
@@ -292,7 +240,6 @@ function Students() {
                         Cancel
                     </button>
                 )}
-
             </form>
 
             <h2>Registered Students</h2>
@@ -310,23 +257,16 @@ function Students() {
                 <p>No students found.</p>
             ) : (
                 <div className="catstudent">
-
                     {filteredStudents.map(student => (
-                        <div
-                            className="catstudent1"
-                            key={student.id}
-                        >
-
+                        <div className="catstudent1" key={student.id}>
                             <h3>{student.name}</h3>
 
                             <p>
-                                <strong>Student ID:</strong>{' '}
-                                {student.id}
+                                <strong>Student ID:</strong> {student.id}
                             </p>
 
                             <p>
-                                <strong>Class:</strong>{' '}
-                                {student.studentclass}
+                                <strong>Class:</strong> {student.studentclass}
                             </p>
 
                             <p>
@@ -352,13 +292,10 @@ function Students() {
                             >
                                 Delete
                             </button>
-
                         </div>
                     ))}
-
                 </div>
             )}
-
         </section>
     );
 }

@@ -2,6 +2,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import './Login.css';
+import API_BASE_URL from '../api';
+
+const API_URL = `${API_BASE_URL}/api/auth`;
 
 function Login() {
   const navigate = useNavigate();
@@ -31,7 +34,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        'http://localhost:5000/api/auth/login',
+        `${API_URL}/login`,
         {
           method: 'POST',
           headers: {
@@ -104,7 +107,7 @@ function Login() {
 
     try {
       const response = await fetch(
-        'http://localhost:5000/api/auth/activate',
+        `${API_URL}/activate`,
         {
           method: 'POST',
           headers: {

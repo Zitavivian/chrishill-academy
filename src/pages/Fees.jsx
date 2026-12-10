@@ -1,7 +1,8 @@
 
 import { useEffect, useState } from 'react';
+import API_BASE_URL from '../api';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = `${API_BASE_URL}/api`;
 
 const SCHOOL_CLASSES = [
   'JSS 1', 'JSS 2', 'JSS 3',

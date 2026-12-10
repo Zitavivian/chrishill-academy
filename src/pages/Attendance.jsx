@@ -1,7 +1,8 @@
 
 import { useState, useEffect } from 'react';
+import API_BASE_URL from '../api';
 
-const API_URL = 'http://localhost:5000/api/attendance';
+const API_URL = `${API_BASE_URL}/api/attendance`;
 
 function Attendance() {
     const [studentname, setStudentname] = useState('');
@@ -14,7 +15,6 @@ function Attendance() {
     const [search, setSearch] = useState('');
     const [loading, setLoading] = useState(true);
 
-    // LOGIN TOKEN
     function getHeaders(includeContentType = false) {
         const token = sessionStorage.getItem('token');
 
@@ -29,7 +29,6 @@ function Attendance() {
         return headers;
     }
 
-    // GET: Load attendance records from MySQL
     useEffect(() => {
         fetchAttendance();
     }, []);
@@ -63,7 +62,6 @@ function Attendance() {
         setEditId(null);
     }
 
-    // POST and PUT: Save or update attendance
     async function handleSubmit(e) {
         e.preventDefault();
 
@@ -95,14 +93,12 @@ function Attendance() {
 
             resetForm();
             await fetchAttendance();
-
         } catch (error) {
             console.error('Attendance saving error:', error.message);
             alert(error.message);
         }
     }
 
-    // Edit attendance
     function handleEdit(record) {
         setStudentname(record.studentname);
         setStudentclass(record.studentclass);
@@ -111,7 +107,6 @@ function Attendance() {
         setEditId(record.id);
     }
 
-    // DELETE: Remove attendance
     async function handleDelete(id) {
         const confirmDelete = window.confirm(
             'Are you sure you want to delete this attendance record?'
@@ -140,14 +135,12 @@ function Attendance() {
             }
 
             await fetchAttendance();
-
         } catch (error) {
             console.error('Attendance deletion error:', error.message);
             alert(error.message);
         }
     }
 
-    // Search attendance records
     const filteredAttendance = attendance.filter((record) =>
         (record.studentname || '').toLowerCase().includes(search.toLowerCase()) ||
         (record.studentclass || '').toLowerCase().includes(search.toLowerCase()) ||
