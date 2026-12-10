@@ -34,24 +34,39 @@ function Timetable() {
   const [viewClass, setViewClass] = useState('JSS 1');
   const [loading, setLoading] = useState(false);
 
-  // ======================================
-  // FETCH TIMETABLE FROM DATABASE
-  // ======================================
+  // LOGIN TOKEN
+  function getHeaders(includeContentType = false) {
+    const token = sessionStorage.getItem('token');
 
+    const headers = {
+      Authorization: `Bearer ${token}`
+    };
+
+    if (includeContentType) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    return headers;
+  }
+
+  // FETCH TIMETABLE FROM DATABASE
   async function fetchTimetable() {
     try {
-      const response = await fetch(`${API_URL}/timetable`);
-
-      if (!response.ok) {
-        throw new Error('Unable to retrieve timetable');
-      }
+      const response = await fetch(`${API_URL}/timetable`, {
+        headers: getHeaders()
+      });
 
       const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to retrieve timetable');
+      }
+
       setTimetable(data.timetable || []);
 
     } catch (error) {
       console.error(error);
-      alert('Unable to load timetable. Please check your backend.');
+      alert(error.message || 'Unable to load timetable. Please check your backend.');
     }
   }
 
@@ -59,10 +74,7 @@ function Timetable() {
     fetchTimetable();
   }, []);
 
-  // ======================================
   // RESET FORM
-  // ======================================
-
   function resetForm() {
     setStudentclass('JSS 1');
     setSubject('');
@@ -73,10 +85,7 @@ function Timetable() {
     setEditId(null);
   }
 
-  // ======================================
   // ADD OR UPDATE LESSON
-  // ======================================
-
   async function handleSubmit(e) {
     e.preventDefault();
 
@@ -85,10 +94,9 @@ function Timetable() {
       return;
     }
 
-    // Check for overlapping lessons in the same class and day
     const hasConflict = timetable.some((lesson) => {
-      const lessonStart = lesson.start_time.slice(0, 5);
-      const lessonEnd = lesson.end_time.slice(0, 5);
+      const lessonStart = String(lesson.start_time).slice(0, 5);
+      const lessonEnd = String(lesson.end_time).slice(0, 5);
 
       return (
         Number(lesson.id) !== Number(editId) &&
@@ -122,9 +130,7 @@ function Timetable() {
 
       const response = await fetch(url, {
         method: editId !== null ? 'PUT' : 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers: getHeaders(true),
         body: JSON.stringify(lessonData)
       });
 
@@ -147,17 +153,14 @@ function Timetable() {
     }
   }
 
-  // ======================================
   // EDIT LESSON
-  // ======================================
-
   function handleEdit(lesson) {
     setStudentclass(lesson.studentclass);
     setSubject(lesson.subject);
     setTeacher(lesson.teacher);
     setDay(lesson.day);
-    setStarttime(lesson.start_time.slice(0, 5));
-    setEndtime(lesson.end_time.slice(0, 5));
+    setStarttime(String(lesson.start_time).slice(0, 5));
+    setEndtime(String(lesson.end_time).slice(0, 5));
     setEditId(lesson.id);
 
     window.scrollTo({
@@ -166,10 +169,7 @@ function Timetable() {
     });
   }
 
-  // ======================================
   // DELETE LESSON
-  // ======================================
-
   async function handleDelete(id) {
     const confirmDelete = window.confirm(
       'Are you sure you want to delete this lesson?'
@@ -181,7 +181,8 @@ function Timetable() {
       const response = await fetch(
         `${API_URL}/timetable/${id}`,
         {
-          method: 'DELETE'
+          method: 'DELETE',
+          headers: getHeaders()
         }
       );
 
@@ -205,28 +206,22 @@ function Timetable() {
     }
   }
 
-  // ======================================
   // SEARCH AND FILTER TIMETABLE
-  // ======================================
-
   const filteredTimetable = timetable.filter((lesson) => {
     const matchesClass = lesson.studentclass === viewClass;
 
     const searchText = search.toLowerCase();
 
     const matchesSearch =
-      lesson.studentclass.toLowerCase().includes(searchText) ||
-      lesson.subject.toLowerCase().includes(searchText) ||
-      lesson.teacher.toLowerCase().includes(searchText) ||
-      lesson.day.toLowerCase().includes(searchText);
+      (lesson.studentclass || '').toLowerCase().includes(searchText) ||
+      (lesson.subject || '').toLowerCase().includes(searchText) ||
+      (lesson.teacher || '').toLowerCase().includes(searchText) ||
+      (lesson.day || '').toLowerCase().includes(searchText);
 
     return matchesClass && matchesSearch;
   });
 
-  // ======================================
-  // CREATE TIME ROWS FOR THE TIMETABLE
-  // ======================================
-
+  // CREATE TIME ROWS
   const timeSlots = [
     ...new Map(
       filteredTimetable.map((lesson) => [
@@ -239,16 +234,11 @@ function Timetable() {
     ).values()
   ].sort((a, b) => a.start.localeCompare(b.start));
 
-  // ======================================
   // DISPLAY TIMETABLE
-  // ======================================
-
   return (
     <section className="cat8">
 
       <h2>School Timetable Management</h2>
-
-      {/* ADD AND EDIT LESSON FORM */}
 
       <div className="cattimetable">
 
@@ -342,8 +332,6 @@ function Timetable() {
 
       </div>
 
-      {/* WEEKLY TIMETABLE */}
-
       <div className="cattimetable">
 
         <h3>Weekly School Timetable</h3>
@@ -405,7 +393,7 @@ function Timetable() {
                   <tr key={`${slot.start}-${slot.end}`}>
 
                     <td>
-                      {slot.start.slice(0, 5)} - {slot.end.slice(0, 5)}
+                      {String(slot.start).slice(0, 5)} - {String(slot.end).slice(0, 5)}
                     </td>
 
                     {DAYS.map((schoolday) => {

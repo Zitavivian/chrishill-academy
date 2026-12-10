@@ -1,16 +1,69 @@
-import { Link } from 'react-router-dom';
+
+import { Link, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 
 function Catnav() {
+    const navigate = useNavigate();
+    const [menuOpen, setMenuOpen] = useState(false);
+
+    let user = null;
+
+    try {
+        user = JSON.parse(sessionStorage.getItem('user'));
+    } catch {
+        user = null;
+    }
+
+    const handleLogout = () => {
+        sessionStorage.removeItem('token');
+        sessionStorage.removeItem('user');
+
+        localStorage.removeItem('token');
+        localStorage.removeItem('user');
+
+        navigate('/login', { replace: true });
+    };
+
+    const closeMenu = () => {
+        setMenuOpen(false);
+    };
+
     return (
-        <nav className="catnav">
-            <Link to="/">Home</Link>
-            <Link to="/students">Students</Link>
-            <Link to="/teachers">Teachers</Link>
-            <Link to="/classes">Classes</Link>
-            <Link to="/results">Results</Link>
-            <Link to="/attendance">Attendance</Link>
-            <Link to="/fees">Fees</Link>
-            <Link to="/timetable">Timetable</Link>
+        <nav className={`catnav ${menuOpen ? 'catnav-open' : ''}`}>
+
+            <button
+                type="button"
+                className="catnav-toggle"
+                onClick={() => setMenuOpen(!menuOpen)}
+                aria-expanded={menuOpen}
+                aria-label="Toggle navigation menu"
+            >
+                {menuOpen ? '✕ Close Menu' : '☰ Menu'}
+            </button>
+
+            <Link to="/" onClick={closeMenu}>Home</Link>
+            <Link to="/students" onClick={closeMenu}>Students</Link>
+            <Link to="/teachers" onClick={closeMenu}>Teachers</Link>
+            <Link to="/classes" onClick={closeMenu}>Classes</Link>
+            <Link to="/results" onClick={closeMenu}>Results</Link>
+            <Link to="/attendance" onClick={closeMenu}>Attendance</Link>
+            <Link to="/fees" onClick={closeMenu}>Fees</Link>
+            <Link to="/timetable" onClick={closeMenu}>Timetable</Link>
+
+            {user?.role === 'admin' && (
+                <Link to="/admin-approvals" onClick={closeMenu}>
+                    Admin Approvals
+                </Link>
+            )}
+
+            <button
+                type="button"
+                className="catlogout"
+                onClick={handleLogout}
+            >
+                Logout
+            </button>
+
         </nav>
     );
 }

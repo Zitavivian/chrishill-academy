@@ -14,6 +14,21 @@ function Attendance() {
     const [search, setSearch] = useState('');
     const [loading, setLoading] = useState(true);
 
+    // LOGIN TOKEN
+    function getHeaders(includeContentType = false) {
+        const token = sessionStorage.getItem('token');
+
+        const headers = {
+            Authorization: `Bearer ${token}`
+        };
+
+        if (includeContentType) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        return headers;
+    }
+
     // GET: Load attendance records from MySQL
     useEffect(() => {
         fetchAttendance();
@@ -21,7 +36,10 @@ function Attendance() {
 
     async function fetchAttendance() {
         try {
-            const response = await fetch(API_URL);
+            const response = await fetch(API_URL, {
+                headers: getHeaders()
+            });
+
             const data = await response.json();
 
             if (!response.ok) {
@@ -31,7 +49,7 @@ function Attendance() {
             setAttendance(data.attendance || []);
         } catch (error) {
             console.error('Attendance loading error:', error.message);
-            alert('Unable to load attendance records. Please check your backend.');
+            alert(error.message);
         } finally {
             setLoading(false);
         }
@@ -63,9 +81,7 @@ function Attendance() {
 
             const response = await fetch(url, {
                 method: editId !== null ? 'PUT' : 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: getHeaders(true),
                 body: JSON.stringify(attendanceData)
             });
 
@@ -107,7 +123,8 @@ function Attendance() {
 
         try {
             const response = await fetch(`${API_URL}/${id}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: getHeaders()
             });
 
             const data = await response.json();
@@ -132,9 +149,9 @@ function Attendance() {
 
     // Search attendance records
     const filteredAttendance = attendance.filter((record) =>
-        record.studentname.toLowerCase().includes(search.toLowerCase()) ||
-        record.studentclass.toLowerCase().includes(search.toLowerCase()) ||
-        record.status.toLowerCase().includes(search.toLowerCase())
+        (record.studentname || '').toLowerCase().includes(search.toLowerCase()) ||
+        (record.studentclass || '').toLowerCase().includes(search.toLowerCase()) ||
+        (record.status || '').toLowerCase().includes(search.toLowerCase())
     );
 
     return (

@@ -1,0 +1,79 @@
+
+.catlogin {
+  min-height: 100vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #f1f3f8;
+  padding: 20px;
+}
+
+.catloginbox {
+  width: 100%;
+  max-width: 430px;
+  background: white;
+  padding: 40px;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+}
+
+.catloginbox h1 {
+  color: #102b50;
+  text-align: center;
+  font-size: 25px;
+  margin-bottom: 10px;
+}
+
+.catloginbox h2 {
+  text-align: center;
+  color: #333;
+  margin-bottom: 10px;
+}
+
+.catloginbox p {
+  text-align: center;
+  color: #777;
+  margin-bottom: 25px;
+}
+
+.catloginbox label {
+  display: block;
+  margin: 15px 0 7px;
+  font-weight: bold;
+  color: #333;
+}
+
+.catloginbox input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  box-sizing: border-box;
+}
+
+.catloginbox button {
+  width: 100%;
+  padding: 14px;
+  margin-top: 25px;
+  background: #102b50;
+  color: white;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  font-size: 16px;
+}
+
+.catloginbox button:hover {
+  background: #1b4778;
+}
+
+.catloginbox button:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+.catloginmessage {
+  color: #c62828;
+  margin-top: 15px;
+  font-size: 14px;
+}

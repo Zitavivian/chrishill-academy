@@ -16,11 +16,29 @@ function Results() {
     const [editId, setEditId] = useState(null);
     const [search, setSearch] = useState('');
 
+    // LOGIN TOKEN
+    function getHeaders(includeContentType = false) {
+        const token = sessionStorage.getItem('token');
+
+        const headers = {
+            Authorization: `Bearer ${token}`
+        };
+
+        if (includeContentType) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        return headers;
+    }
+
     // GET: Retrieve results from the database
     useEffect(() => {
         async function fetchResults() {
             try {
-                const response = await fetch(API_URL);
+                const response = await fetch(API_URL, {
+                    headers: getHeaders()
+                });
+
                 const data = await response.json();
 
                 if (!response.ok) {
@@ -31,6 +49,7 @@ function Results() {
 
             } catch (error) {
                 console.error('Error retrieving results:', error.message);
+                alert(error.message);
             }
         }
 
@@ -65,9 +84,7 @@ function Results() {
                 editId === null ? API_URL : `${API_URL}/${editId}`,
                 {
                     method: editId === null ? 'POST' : 'PUT',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
+                    headers: getHeaders(true),
                     body: JSON.stringify(resultData)
                 }
             );
@@ -124,7 +141,8 @@ function Results() {
 
         try {
             const response = await fetch(`${API_URL}/${id}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: getHeaders()
             });
 
             const data = await response.json();
@@ -155,9 +173,9 @@ function Results() {
     // SEARCH: Filter recorded results
     const filteredResults = results.filter((result) => {
         return (
-            result.name.toLowerCase().includes(search.toLowerCase()) ||
-            result.studentclass.toLowerCase().includes(search.toLowerCase()) ||
-            result.subject.toLowerCase().includes(search.toLowerCase())
+            (result.name || '').toLowerCase().includes(search.toLowerCase()) ||
+            (result.studentclass || '').toLowerCase().includes(search.toLowerCase()) ||
+            (result.subject || '').toLowerCase().includes(search.toLowerCase())
         );
     });
 

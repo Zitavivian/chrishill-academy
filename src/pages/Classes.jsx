@@ -13,12 +13,30 @@ function Classes() {
     const [editId, setEditId] = useState(null);
     const [search, setSearch] = useState('');
 
+    // LOGIN TOKEN
+    function getHeaders(includeContentType = false) {
+        const token = sessionStorage.getItem('token');
+
+        const headers = {
+            Authorization: `Bearer ${token}`
+        };
+
+        if (includeContentType) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        return headers;
+    }
+
     // GET: Retrieve classes from MySQL
     useEffect(() => {
 
         async function fetchClasses() {
             try {
-                const response = await fetch(API_URL);
+                const response = await fetch(API_URL, {
+                    headers: getHeaders()
+                });
+
                 const data = await response.json();
 
                 if (!response.ok) {
@@ -31,7 +49,7 @@ function Classes() {
 
             } catch (error) {
                 console.error('Error retrieving classes:', error);
-                alert('Could not load classes. Check that your backend is running.');
+                alert(error.message);
             }
         }
 
@@ -56,9 +74,7 @@ function Classes() {
 
             const response = await fetch(url, {
                 method: editId === null ? 'POST' : 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: getHeaders(true),
                 body: JSON.stringify(classData)
             });
 
@@ -113,7 +129,8 @@ function Classes() {
         try {
 
             const response = await fetch(`${API_URL}/${id}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: getHeaders()
             });
 
             const data = await response.json();
@@ -138,8 +155,8 @@ function Classes() {
     const filteredClasses = classes.filter((schoolclass) => {
 
         return (
-            schoolclass.name.toLowerCase().includes(search.toLowerCase()) ||
-            schoolclass.teacher.toLowerCase().includes(search.toLowerCase())
+            (schoolclass.name || '').toLowerCase().includes(search.toLowerCase()) ||
+            (schoolclass.teacher || '').toLowerCase().includes(search.toLowerCase())
         );
 
     });

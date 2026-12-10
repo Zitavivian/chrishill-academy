@@ -1,7 +1,6 @@
 
 import './App.css';
-
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
 import Cathead from './components/Cathead';
 import Catfoot from './components/Catfoot';
@@ -15,34 +14,64 @@ import Results from './pages/Results';
 import Attendance from './pages/Attendance';
 import Fees from './pages/Fees';
 import Timetable from './pages/Timetable';
+import Login from './pages/Login';
+import AdminApprovals from './pages/AdminApprovals';
+
+function ProtectedRoute({ children }) {
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+        return <Navigate to="/login" replace />;
+    }
+
+    return children;
+}
 
 function App() {
-  return (
-    <BrowserRouter>
-      <Cathead />
+    return (
+        <BrowserRouter>
+            <Routes>
 
-      <div className="catlayout">
+                <Route path="/login" element={<Login />} />
 
-        <Catnav />
+                <Route
+                    path="*"
+                    element={
+                        <ProtectedRoute>
+                            <>
+                                <Cathead />
 
-        <main className="catcontent">
-          <Routes>
-            <Route path="/" element={<Home />} />
-            <Route path="/students" element={<Students />} />
-            <Route path="/teachers" element={<Teachers />} />
-            <Route path="/classes" element={<Classes />} />
-            <Route path="/results" element={<Results />} />
-            <Route path="/attendance" element={<Attendance />} />
-            <Route path="/fees" element={<Fees />} />
-            <Route path="/timetable" element={<Timetable />} />
-          </Routes>
+                                <div className="catlayout">
+                                    <Catnav />
 
-          <Catfoot />
-        </main>
+                                    <main className="catcontent">
+                                        <Routes>
+                                            <Route path="/" element={<Home />} />
+                                            <Route path="/students" element={<Students />} />
+                                            <Route path="/teachers" element={<Teachers />} />
+                                            <Route path="/classes" element={<Classes />} />
+                                            <Route path="/results" element={<Results />} />
+                                            <Route path="/attendance" element={<Attendance />} />
+                                            <Route path="/fees" element={<Fees />} />
+                                            <Route path="/timetable" element={<Timetable />} />
 
-      </div>
-    </BrowserRouter>
-  );
+                                            <Route
+                                                path="/admin-approvals"
+                                                element={<AdminApprovals />}
+                                            />
+                                        </Routes>
+
+                                        <Catfoot />
+                                    </main>
+                                </div>
+                            </>
+                        </ProtectedRoute>
+                    }
+                />
+
+            </Routes>
+        </BrowserRouter>
+    );
 }
 
 export default App;

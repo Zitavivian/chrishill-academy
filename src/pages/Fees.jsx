@@ -4,12 +4,8 @@ import { useEffect, useState } from 'react';
 const API_URL = 'http://localhost:5000/api';
 
 const SCHOOL_CLASSES = [
-  'JSS 1',
-  'JSS 2',
-  'JSS 3',
-  'SS 1',
-  'SS 2',
-  'SS 3'
+  'JSS 1', 'JSS 2', 'JSS 3',
+  'SS 1', 'SS 2', 'SS 3'
 ];
 
 function Fees() {
@@ -39,8 +35,26 @@ function Fees() {
     });
   }
 
+  // USE THE SAME LOGIN TOKEN AS THE OTHER PAGES
+  function getAuthHeaders(extraHeaders = {}) {
+    const token = sessionStorage.getItem('token');
+
+    if (!token) {
+      throw new Error('Please log in again. Your login token was not found.');
+    }
+
+    return {
+      ...extraHeaders,
+      Authorization: `Bearer ${token}`
+    };
+  }
+
+  // GET STUDENTS
   async function fetchStudents() {
-    const response = await fetch(`${API_URL}/students`);
+    const response = await fetch(`${API_URL}/students`, {
+      headers: getAuthHeaders()
+    });
+
     const data = await response.json();
 
     if (!response.ok) {
@@ -51,8 +65,12 @@ function Fees() {
     return data.students || [];
   }
 
+  // GET FEE STRUCTURE
   async function fetchFeeStructure() {
-    const response = await fetch(`${API_URL}/fee-structure`);
+    const response = await fetch(`${API_URL}/fee-structure`, {
+      headers: getAuthHeaders()
+    });
+
     const data = await response.json();
 
     if (!response.ok) {
@@ -62,8 +80,12 @@ function Fees() {
     setFeeStructure(data.feeStructure || []);
   }
 
+  // GET FEE ACCOUNTS
   async function fetchAccounts() {
-    const response = await fetch(`${API_URL}/fee-accounts`);
+    const response = await fetch(`${API_URL}/fee-accounts`, {
+      headers: getAuthHeaders()
+    });
+
     const data = await response.json();
 
     if (!response.ok) {
@@ -112,6 +134,7 @@ function Fees() {
     );
   }
 
+  // REGISTER STUDENT AND CREATE FEE ACCOUNTS
   async function handleCreateAccounts(e) {
     e.preventDefault();
 
@@ -144,9 +167,9 @@ function Fees() {
       } else {
         const registerResponse = await fetch(`${API_URL}/students`, {
           method: 'POST',
-          headers: {
+          headers: getAuthHeaders({
             'Content-Type': 'application/json'
-          },
+          }),
           body: JSON.stringify({
             name: cleanName,
             studentclass: studentClass
@@ -166,9 +189,9 @@ function Fees() {
 
       const response = await fetch(`${API_URL}/fee-accounts`, {
         method: 'POST',
-        headers: {
+        headers: getAuthHeaders({
           'Content-Type': 'application/json'
-        },
+        }),
         body: JSON.stringify({
           studentId: Number(studentId),
           feeStructureIds: selectedFees
@@ -178,9 +201,7 @@ function Fees() {
       const data = await response.json();
 
       if (!response.ok) {
-        throw new Error(
-          data.message || 'Unable to create fee accounts'
-        );
+        throw new Error(data.message || 'Unable to create fee accounts');
       }
 
       alert(
@@ -206,10 +227,14 @@ function Fees() {
     }
   }
 
+  // GET PAYMENT HISTORY
   async function fetchPaymentHistory(accountId) {
     try {
       const response = await fetch(
-        `${API_URL}/fee-accounts/${accountId}/payments`
+        `${API_URL}/fee-accounts/${accountId}/payments`,
+        {
+          headers: getAuthHeaders()
+        }
       );
 
       const data = await response.json();
@@ -229,6 +254,7 @@ function Fees() {
     }
   }
 
+  // RECORD PAYMENT
   async function handlePayment(e) {
     e.preventDefault();
 
@@ -244,11 +270,7 @@ function Fees() {
     const payment = Number(amountPaid);
     const balance = Number(account.balance);
 
-    if (
-      amountPaid === '' ||
-      !Number.isFinite(payment) ||
-      payment <= 0
-    ) {
+    if (amountPaid === '' || !Number.isFinite(payment) || payment <= 0) {
       alert('Please enter a valid payment amount.');
       return;
     }
@@ -265,12 +287,10 @@ function Fees() {
         `${API_URL}/fee-accounts/${selectedAccount}/payments`,
         {
           method: 'POST',
-          headers: {
+          headers: getAuthHeaders({
             'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            amountPaid: payment
-          })
+          }),
+          body: JSON.stringify({ amountPaid: payment })
         }
       );
 
@@ -295,6 +315,7 @@ function Fees() {
     }
   }
 
+  // EDIT FEE
   function handleEditClick(account) {
     setEditingAccount(account.id);
     setEditAmount(String(account.amount_due));
@@ -303,11 +324,7 @@ function Fees() {
   async function handleUpdateFee(accountId) {
     const amount = Number(editAmount);
 
-    if (
-      editAmount === '' ||
-      !Number.isFinite(amount) ||
-      amount < 0
-    ) {
+    if (editAmount === '' || !Number.isFinite(amount) || amount < 0) {
       alert('Please enter a valid fee amount.');
       return;
     }
@@ -319,12 +336,10 @@ function Fees() {
         `${API_URL}/fee-accounts/${accountId}`,
         {
           method: 'PUT',
-          headers: {
+          headers: getAuthHeaders({
             'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            amountDue: amount
-          })
+          }),
+          body: JSON.stringify({ amountDue: amount })
         }
       );
 
@@ -349,6 +364,7 @@ function Fees() {
     }
   }
 
+  // DELETE ONE FEE ITEM
   async function handleDeleteFee(accountId) {
     const confirmed = window.confirm(
       'Are you sure you want to delete this fee item?'
@@ -362,7 +378,8 @@ function Fees() {
       const response = await fetch(
         `${API_URL}/fee-accounts/${accountId}`,
         {
-          method: 'DELETE'
+          method: 'DELETE',
+          headers: getAuthHeaders()
         }
       );
 
@@ -389,13 +406,107 @@ function Fees() {
     }
   }
 
+  // DELETE ONE PAYMENT
+  async function handleDeletePayment(paymentId) {
+    const confirmed = window.confirm(
+      'Are you sure you want to delete this payment record?'
+    );
+
+    if (!confirmed) return;
+
+    setSaving(true);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/fee-accounts/${selectedAccount}/payments/${paymentId}`,
+        {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.message || 'Unable to delete payment');
+      }
+
+      alert(data.message);
+
+      await fetchAccounts();
+      await fetchPaymentHistory(selectedAccount);
+
+    } catch (error) {
+      console.error(error.message);
+      alert(error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  // DELETE ALL FEE RECORDS FOR ONE STUDENT
+  async function handleDeleteEntireStudentFeeRecord(student) {
+    const confirmed = window.confirm(
+      `WARNING: You are about to delete ALL fee records for ${student.studentname} (${student.studentclass}).\n\n` +
+      'This includes every fee item and all payment history belonging to this student.\n\n' +
+      'The student will NOT be deleted from the Students section.\n\n' +
+      'Other students will NOT be affected.\n\n' +
+      'Do you want to continue?'
+    );
+
+    if (!confirmed) return;
+
+    setSaving(true);
+
+    try {
+      const response = await fetch(
+        `${API_URL}/student-fee-records/${student.studentId}`,
+        {
+          method: 'DELETE',
+          headers: getAuthHeaders()
+        }
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || 'Unable to delete the student fee records'
+        );
+      }
+
+      const selectedAccountBelongsToStudent = accounts.some(
+        account =>
+          Number(account.id) === Number(selectedAccount) &&
+          Number(account.student_id) === Number(student.studentId)
+      );
+
+      if (selectedAccountBelongsToStudent) {
+        setSelectedAccount('');
+        setPayments([]);
+      }
+
+      setEditingAccount(null);
+      setEditAmount('');
+
+      alert(data.message);
+
+      await fetchAccounts();
+
+    } catch (error) {
+      console.error(error.message);
+      alert(error.message);
+    } finally {
+      setSaving(false);
+    }
+  }
+
   const filteredAccounts = accounts.filter(account =>
     `${account.studentname} ${account.studentclass} ${account.feedescription}`
       .toLowerCase()
       .includes(search.toLowerCase())
   );
 
-  // Group fee accounts by student.
   const groupedStudents = Object.values(
     filteredAccounts.reduce((groups, account) => {
       const studentId = account.student_id;
@@ -443,34 +554,15 @@ function Fees() {
       ) : (
         <>
 
-          {/* PAYMENT OVERVIEW */}
-
           <div className="catpayment">
             <h3>Payment Overview</h3>
 
-            <p>
-              <strong>Total Fees:</strong>{' '}
-              {formatMoney(totalDue)}
-            </p>
-
-            <p>
-              <strong>Total Paid:</strong>{' '}
-              {formatMoney(totalPaid)}
-            </p>
-
-            <p>
-              <strong>Outstanding Balance:</strong>{' '}
-              {formatMoney(totalBalance)}
-            </p>
+            <p><strong>Total Fees:</strong> {formatMoney(totalDue)}</p>
+            <p><strong>Total Paid:</strong> {formatMoney(totalPaid)}</p>
+            <p><strong>Outstanding Balance:</strong> {formatMoney(totalBalance)}</p>
           </div>
 
-
-          {/* STUDENT REGISTRATION AND FEE SELECTION */}
-
-          <form
-            className="catpayment"
-            onSubmit={handleCreateAccounts}
-          >
+          <form className="catpayment" onSubmit={handleCreateAccounts}>
             <h3>Student Registration and Fee Selection</h3>
 
             <label>Student Name</label>
@@ -524,8 +616,7 @@ function Fees() {
                       accounts.some(account =>
                         Number(account.student_id) ===
                         Number(existingStudent.id) &&
-                        Number(account.fee_structure_id) ===
-                        Number(fee.id)
+                        Number(account.fee_structure_id) === Number(fee.id)
                       );
 
                     return (
@@ -533,38 +624,25 @@ function Fees() {
                         <label>
                           <input
                             type="checkbox"
-                            checked={selectedFees.includes(
-                              Number(fee.id)
-                            )}
+                            checked={selectedFees.includes(Number(fee.id))}
                             disabled={alreadyExists}
-                            onChange={() =>
-                              handleFeeSelection(fee.id)
-                            }
+                            onChange={() => handleFeeSelection(fee.id)}
                           />
 
-                          {fee.feedescription} -{' '}
-                          {formatMoney(fee.amount)}
+                          {fee.feedescription} - {formatMoney(fee.amount)}
 
-                          {alreadyExists && (
-                            <span> (Already added)</span>
-                          )}
+                          {alreadyExists && <span> (Already added)</span>}
                         </label>
                       </div>
                     );
                   })
                 )}
 
-                <h3>
-                  Total Selected: {formatMoney(totalSelected)}
-                </h3>
+                <h3>Total Selected: {formatMoney(totalSelected)}</h3>
 
                 <button
                   type="submit"
-                  disabled={
-                    saving ||
-                    !studentName.trim() ||
-                    selectedFees.length === 0
-                  }
+                  disabled={saving || !studentName.trim() || selectedFees.length === 0}
                 >
                   {saving ? 'Saving...' : 'Continue and Add Fees'}
                 </button>
@@ -572,13 +650,7 @@ function Fees() {
             )}
           </form>
 
-
-          {/* RECORD PAYMENT */}
-
-          <form
-            className="catpayment"
-            onSubmit={handlePayment}
-          >
+          <form className="catpayment" onSubmit={handlePayment}>
             <h3>Record a Payment</h3>
 
             <select
@@ -596,9 +668,7 @@ function Fees() {
                 .filter(account => Number(account.balance) > 0)
                 .map(account => (
                   <option key={account.id} value={account.id}>
-                    {account.studentname} -{' '}
-                    {account.feedescription} - Balance:{' '}
-                    {formatMoney(account.balance)}
+                    {account.studentname} - {account.feedescription} - Balance: {formatMoney(account.balance)}
                   </option>
                 ))}
             </select>
@@ -613,16 +683,10 @@ function Fees() {
               required
             />
 
-            <button
-              type="submit"
-              disabled={saving || !selectedAccount}
-            >
+            <button type="submit" disabled={saving || !selectedAccount}>
               {saving ? 'Processing...' : 'Record Payment'}
             </button>
           </form>
-
-
-          {/* STUDENT FEE ACCOUNTS TABLE */}
 
           <h3>Student Fee Accounts</h3>
 
@@ -645,16 +709,22 @@ function Fees() {
                     : 'Unpaid';
 
               return (
-                <div
-                  className="catpayment"
-                  key={student.studentId}
-                >
+                <div className="catpayment" key={student.studentId}>
                   <h3>{student.studentname}</h3>
 
                   <p>
-                    <strong>Class:</strong>{' '}
-                    {student.studentclass}
+                    <strong>Class:</strong> {student.studentclass}
                   </p>
+
+                  <button
+                    type="button"
+                    disabled={saving}
+                    onClick={() =>
+                      handleDeleteEntireStudentFeeRecord(student)
+                    }
+                  >
+                    {saving ? 'Please wait...' : 'Delete Entire Student Fee Record'}
+                  </button>
 
                   <div style={{ overflowX: 'auto' }}>
                     <table
@@ -677,9 +747,7 @@ function Fees() {
                       <tbody>
                         {student.fees.map(account => (
                           <tr key={account.id}>
-                            <td style={tableCell}>
-                              {account.feedescription}
-                            </td>
+                            <td style={tableCell}>{account.feedescription}</td>
 
                             {editingAccount === account.id ? (
                               <>
@@ -689,9 +757,7 @@ function Fees() {
                                     min={Number(account.amount_paid)}
                                     step="0.01"
                                     value={editAmount}
-                                    onChange={e =>
-                                      setEditAmount(e.target.value)
-                                    }
+                                    onChange={e => setEditAmount(e.target.value)}
                                   />
                                 </td>
 
@@ -710,9 +776,7 @@ function Fees() {
                                   <button
                                     type="button"
                                     disabled={saving}
-                                    onClick={() =>
-                                      handleUpdateFee(account.id)
-                                    }
+                                    onClick={() => handleUpdateFee(account.id)}
                                   >
                                     Save
                                   </button>
@@ -730,24 +794,14 @@ function Fees() {
                               </>
                             ) : (
                               <>
-                                <td style={tableCell}>
-                                  {formatMoney(account.amount_due)}
-                                </td>
-
-                                <td style={tableCell}>
-                                  {formatMoney(account.amount_paid)}
-                                </td>
-
-                                <td style={tableCell}>
-                                  {formatMoney(account.balance)}
-                                </td>
+                                <td style={tableCell}>{formatMoney(account.amount_due)}</td>
+                                <td style={tableCell}>{formatMoney(account.amount_paid)}</td>
+                                <td style={tableCell}>{formatMoney(account.balance)}</td>
 
                                 <td style={tableCell}>
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      handleEditClick(account)
-                                    }
+                                    onClick={() => handleEditClick(account)}
                                   >
                                     Edit
                                   </button>
@@ -755,18 +809,14 @@ function Fees() {
                                   <button
                                     type="button"
                                     disabled={saving}
-                                    onClick={() =>
-                                      handleDeleteFee(account.id)
-                                    }
+                                    onClick={() => handleDeleteFee(account.id)}
                                   >
                                     Delete
                                   </button>
 
                                   <button
                                     type="button"
-                                    onClick={() =>
-                                      fetchPaymentHistory(account.id)
-                                    }
+                                    onClick={() => fetchPaymentHistory(account.id)}
                                   >
                                     View Payment History
                                   </button>
@@ -783,32 +833,14 @@ function Fees() {
 
                   <h4>Student Fee Summary</h4>
 
-                  <p>
-                    <strong>Total Fees:</strong>{' '}
-                    {formatMoney(student.totalDue)}
-                  </p>
-
-                  <p>
-                    <strong>Total Paid:</strong>{' '}
-                    {formatMoney(student.totalPaid)}
-                  </p>
-
-                  <p>
-                    <strong>Outstanding Balance:</strong>{' '}
-                    {formatMoney(student.totalBalance)}
-                  </p>
-
-                  <p>
-                    <strong>Payment Status:</strong>{' '}
-                    {status}
-                  </p>
+                  <p><strong>Total Fees:</strong> {formatMoney(student.totalDue)}</p>
+                  <p><strong>Total Paid:</strong> {formatMoney(student.totalPaid)}</p>
+                  <p><strong>Outstanding Balance:</strong> {formatMoney(student.totalBalance)}</p>
+                  <p><strong>Payment Status:</strong> {status}</p>
                 </div>
               );
             })
           )}
-
-
-          {/* PAYMENT HISTORY */}
 
           {selectedAccount && (
             <div className="catpayment">
@@ -818,12 +850,20 @@ function Fees() {
                 <p>No payments recorded for this fee yet.</p>
               ) : (
                 payments.map(payment => (
-                  <p key={payment.id}>
-                    {formatMoney(payment.amount_paid)} -{' '}
-                    {new Date(
-                      payment.payment_date
-                    ).toLocaleString()}
-                  </p>
+                  <div key={payment.id}>
+                    <p>
+                      {formatMoney(payment.amount_paid)} -{' '}
+                      {new Date(payment.payment_date).toLocaleString()}
+                    </p>
+
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={() => handleDeletePayment(payment.id)}
+                    >
+                      Delete Payment
+                    </button>
+                  </div>
                 ))
               )}
             </div>

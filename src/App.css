@@ -898,3 +898,552 @@
         max-width: 100%;
     }
 }
+
+
+
+.catlogout {
+    width: 100%;
+    padding: 12px;
+    margin-top: 20px;
+    background: var(--main-color);
+    color: white;
+    border: none;
+    cursor: pointer;
+    font-size: 15px;
+    text-align: left;
+}
+
+.catlogout:hover {
+    background: var(--accent-color);
+}
+
+
+
+
+
+
+
+/* =========================================
+   CHRISHILL ACADEMY - RESPONSIVE DESIGN
+   DESKTOP, LAPTOP, TABLET AND MOBILE
+========================================= */
+
+/* GENERAL RESPONSIVE SETTINGS */
+
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+img {
+    max-width: 100%;
+}
+
+input,
+select,
+textarea,
+button {
+    max-width: 100%;
+}
+
+.catcontent {
+    width: 100%;
+    min-width: 0;
+}
+
+/* LARGE LAPTOPS AND SMALLER DESKTOPS */
+
+@media (max-width: 1200px) {
+    .cathead h2 {
+        font-size: 48px;
+    }
+
+    .cat1 {
+        padding: 45px 20px;
+    }
+
+    .catdash {
+        max-width: 100%;
+    }
+}
+
+/* TABLETS AND SMALL LAPTOPS */
+
+@media (max-width: 900px) {
+
+    .catlayout {
+        flex-direction: column;
+        min-height: auto;
+    }
+
+    .catnav {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 15px;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .catnav a {
+        padding: 12px;
+        text-align: center;
+    }
+
+    .catlogout {
+        width: auto;
+        margin-top: 0;
+        padding: 12px 15px;
+        text-align: center;
+    }
+
+    .cathead {
+        padding: 15px;
+        min-height: 120px;
+    }
+
+    .cathead img {
+        width: 120px;
+        height: 120px;
+    }
+
+    .cathead h2 {
+        font-size: 40px;
+    }
+
+    .catfees {
+        padding: 20px;
+    }
+}
+
+/* TABLETS AND LARGE PHONES */
+
+@media (max-width: 768px) {
+
+    .cat1,
+    .cat2,
+    .cat3,
+    .cat4,
+    .cat5 {
+        width: auto;
+        margin: 12px;
+        padding: 30px 18px;
+    }
+
+    .cat6,
+    .cat7,
+    .cat8 {
+        width: 95%;
+        padding: 20px;
+        margin: 15px auto;
+    }
+
+    .catdash {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+        margin: 20px auto;
+    }
+
+    .catdash1 {
+        padding: 20px;
+    }
+
+    .cathead h2 {
+        font-size: 32px;
+    }
+
+    .catstudent,
+    .catteacher,
+    .catclass,
+    .catresult {
+        width: 100%;
+        max-width: 100%;
+    }
+
+    .catfees {
+        width: 98%;
+        padding: 12px;
+    }
+
+    .catfees .catpayment {
+        overflow-x: auto;
+    }
+
+    .catfoot {
+        padding: 18px 12px;
+    }
+}
+
+/* MOBILE PHONES */
+
+@media (max-width: 600px) {
+
+    .cathead {
+        min-height: 100px;
+        padding: 10px;
+    }
+
+    .cathead img {
+        width: 85px;
+        height: 85px;
+    }
+
+    .cathead h2 {
+        font-size: 25px;
+        padding: 0 10px;
+    }
+
+    .cathead1 p {
+        font-size: 12px;
+    }
+
+    .catnav {
+        padding: 10px;
+        gap: 6px;
+    }
+
+    .catnav a {
+        font-size: 13px;
+        padding: 10px;
+    }
+
+    .catlogout {
+        font-size: 13px;
+        padding: 10px;
+    }
+
+    .cat1,
+    .cat2,
+    .cat3,
+    .cat4,
+    .cat5 {
+        padding: 25px 14px;
+    }
+
+    .cat1 h2,
+    .cat2 h2,
+    .cat3 h2,
+    .cat4 h2,
+    .cat5 h2 {
+        font-size: 21px;
+    }
+
+    .catwelcome {
+        font-size: 17px;
+    }
+
+    .catdash {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+
+    .catdash1 {
+        padding: 20px;
+    }
+
+    .cat6,
+    .cat7,
+    .cat8 {
+        padding: 18px 12px;
+    }
+
+    .catfees {
+        padding: 8px;
+    }
+
+    .catfees .catpayment {
+        padding: 12px;
+    }
+
+    .cattimetable {
+        padding: 10px;
+    }
+
+    .catfoot {
+        font-size: 13px;
+    }
+}
+
+/* SMALL MOBILE PHONES */
+
+@media (max-width: 380px) {
+
+    .cathead img {
+        width: 65px;
+        height: 65px;
+    }
+
+    .cathead h2 {
+        font-size: 20px;
+    }
+
+    .catnav a {
+        font-size: 12px;
+        padding: 8px;
+    }
+
+    .catdash1 {
+        padding: 15px;
+    }
+
+    .catdash1 h3 {
+        font-size: 17px;
+    }
+
+    .cat1,
+    .cat2,
+    .cat3,
+    .cat4,
+    .cat5 {
+        margin: 8px;
+        padding: 20px 10px;
+    }
+}
+
+
+
+/* =====================================
+   RESPONSIVE NAVIGATION
+===================================== */
+
+/* MENU BUTTON - HIDDEN ON DESKTOP */
+
+.catnav-toggle {
+    display: none;
+    background-color: var(--accent-color);
+    color: var(--main-color);
+    border: none;
+    border-radius: 5px;
+    padding: 12px 16px;
+    font-weight: bold;
+    font-size: 15px;
+}
+
+/* TABLET NAVIGATION */
+
+@media (max-width: 900px) {
+    .catnav {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: center;
+        align-items: center;
+        padding: 12px;
+    }
+
+    .catnav a {
+        text-align: center;
+    }
+
+    .catlogout {
+        width: auto;
+        margin-top: 0;
+        text-align: center;
+    }
+}
+
+/* MOBILE NAVIGATION */
+
+@media (max-width: 600px) {
+
+    .catnav {
+        width: 100%;
+        min-width: 0;
+        min-height: auto;
+        padding: 12px;
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+    }
+
+    .catnav-toggle {
+        display: block;
+        width: 100%;
+    }
+
+    .catnav:not(.catnav-open) > a,
+    .catnav:not(.catnav-open) > .catlogout {
+        display: none;
+    }
+
+    .catnav.catnav-open > a {
+        display: block;
+        width: 100%;
+        text-align: left;
+    }
+
+    .catnav.catnav-open > .catlogout {
+        display: block;
+        width: 100%;
+        text-align: left;
+    }
+}
+
+
+/* =====================================
+   CHRISHILL ACADEMY RESPONSIVE HEADER
+===================================== */
+
+.cathead {
+    width: 100%;
+    min-height: 150px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    padding: 15px 25px;
+}
+
+.cathead img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    flex-shrink: 0;
+    z-index: 2;
+}
+
+.cathead h2 {
+    font-size: 52px;
+    line-height: 1.2;
+    padding: 0 15px;
+    overflow-wrap: anywhere;
+}
+
+.cathead1 {
+    width: 100%;
+    pointer-events: none;
+}
+
+.cathead1 p {
+    font-size: 15px;
+}
+
+/* TABLET */
+
+@media (max-width: 900px) {
+    .cathead {
+        min-height: 120px;
+        padding: 12px 15px;
+    }
+
+    .cathead img {
+        width: 110px;
+        height: 110px;
+    }
+
+    .cathead h2 {
+        font-size: 38px;
+    }
+}
+
+/* MOBILE */
+
+@media (max-width: 600px) {
+    .cathead {
+        min-height: 100px;
+        padding: 10px;
+    }
+
+    .cathead img {
+        width: 75px;
+        height: 75px;
+    }
+
+    .cathead h2 {
+        font-size: 24px;
+        padding: 0 8px;
+    }
+
+    .cathead1 p {
+        font-size: 12px;
+    }
+}
+
+/* SMALL MOBILE */
+
+@media (max-width: 380px) {
+    .cathead img {
+        width: 60px;
+        height: 60px;
+    }
+
+    .cathead h2 {
+        font-size: 19px;
+    }
+}
+
+/* HOME DASHBOARD RESPONSIVENESS */
+
+.cat1 {
+    width: 100%;
+    max-width: 100%;
+    padding: 25px;
+    min-width: 0;
+}
+
+.cat1 h2 {
+    overflow-wrap: break-word;
+}
+
+.cat1 p {
+    overflow-wrap: break-word;
+}
+
+.catdash {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    width: 100%;
+    max-width: 100%;
+}
+
+.catdash1 {
+    min-width: 0;
+    width: 100%;
+    overflow-wrap: break-word;
+}
+
+.catdash1 a {
+    display: inline-block;
+    max-width: 100%;
+    overflow-wrap: break-word;
+}
+
+/* TABLETS */
+
+@media (max-width: 768px) {
+    .cat1 {
+        padding: 18px;
+    }
+
+    .catdash {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 15px;
+    }
+}
+
+/* MOBILE PHONES */
+
+@media (max-width: 600px) {
+    .cat1 {
+        padding: 12px;
+    }
+
+    .catdash {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .catdash1 {
+        padding: 18px;
+    }
+
+    .cat1 h2 {
+        font-size: 22px;
+    }
+}

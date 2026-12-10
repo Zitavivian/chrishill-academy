@@ -4,6 +4,11 @@ const router = express.Router();
 
 const db = require('../config/db');
 
+const {
+    verifyToken,
+    verifyRole
+} = require('../middleware/authMiddleware');
+
 
 // ======================================
 // SCHOOL INFORMATION
@@ -17,12 +22,18 @@ router.get('/school', (req, res) => {
     });
 });
 
-
 // ======================================
-// STUDENTS MODULE
+// PROTECT SCHOOL MANAGEMENT ROUTES
+// ADMIN ONLY
 // ======================================
 
-// GET: Retrieve all students
+router.use(verifyToken, verifyRole('admin'));
+
+
+ // ======================================
+ // STUDENTS MODULE
+ // ======================================
+
 router.get('/students', async (req, res) => {
     try {
         const [students] = await db.execute(
@@ -33,6 +44,7 @@ router.get('/students', async (req, res) => {
             message: 'Students retrieved successfully',
             students
         });
+
     } catch (error) {
         console.error(error.message);
         res.status(500).json({
@@ -41,25 +53,48 @@ router.get('/students', async (req, res) => {
     }
 });
 
-// POST: Register a student
+
+// REGISTER STUDENT
+
 router.post('/students', async (req, res) => {
     try {
-        const { name, studentclass } = req.body;
+        const {
+            name,
+            studentclass,
+            admission_number,
+            email
+        } = req.body;
 
         if (
-            typeof name !== 'string' ||
-            !name.trim() ||
-            typeof studentclass !== 'string' ||
-            !studentclass.trim()
+            typeof name !== 'string' || !name.trim() ||
+            typeof studentclass !== 'string' || !studentclass.trim() ||
+            typeof admission_number !== 'string' || !admission_number.trim() ||
+            typeof email !== 'string' || !email.trim()
         ) {
             return res.status(400).json({
-                message: 'Student name and class are required'
+                message: 'Name, class, admission number and email are required'
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+        const cleanAdmission = admission_number.trim();
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({
+                message: 'Please enter a valid email address'
             });
         }
 
         const [result] = await db.execute(
-            'INSERT INTO students (name, studentclass) VALUES (?, ?)',
-            [name.trim(), studentclass.trim()]
+            `INSERT INTO students
+             (name, studentclass, admission_number, email)
+             VALUES (?, ?, ?, ?)`,
+            [
+                name.trim(),
+                studentclass.trim(),
+                cleanAdmission,
+                cleanEmail
+            ]
         );
 
         const [students] = await db.execute(
@@ -71,19 +106,35 @@ router.post('/students', async (req, res) => {
             message: 'Student registered successfully',
             student: students[0]
         });
+
     } catch (error) {
         console.error(error.message);
+
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                message: 'This admission number or email address is already registered'
+            });
+        }
+
         res.status(500).json({
             message: 'Unable to register student'
         });
     }
 });
 
-// PUT: Update student details
+
+// UPDATE STUDENT
+
 router.put('/students/:id', async (req, res) => {
     try {
         const studentId = Number(req.params.id);
-        const { name, studentclass } = req.body;
+
+        const {
+            name,
+            studentclass,
+            admission_number,
+            email
+        } = req.body;
 
         if (!Number.isInteger(studentId) || studentId < 1) {
             return res.status(400).json({
@@ -92,13 +143,22 @@ router.put('/students/:id', async (req, res) => {
         }
 
         if (
-            typeof name !== 'string' ||
-            !name.trim() ||
-            typeof studentclass !== 'string' ||
-            !studentclass.trim()
+            typeof name !== 'string' || !name.trim() ||
+            typeof studentclass !== 'string' || !studentclass.trim() ||
+            typeof admission_number !== 'string' || !admission_number.trim() ||
+            typeof email !== 'string' || !email.trim()
         ) {
             return res.status(400).json({
-                message: 'Student name and class are required'
+                message: 'Name, class, admission number and email are required'
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+        const cleanAdmission = admission_number.trim();
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({
+                message: 'Please enter a valid email address'
             });
         }
 
@@ -107,7 +167,7 @@ router.put('/students/:id', async (req, res) => {
             [studentId]
         );
 
-        if (existing.length === 0) {
+        if (!existing.length) {
             return res.status(404).json({
                 message: 'Student not found'
             });
@@ -115,9 +175,16 @@ router.put('/students/:id', async (req, res) => {
 
         await db.execute(
             `UPDATE students
-             SET name = ?, studentclass = ?
+             SET name = ?, studentclass = ?,
+                 admission_number = ?, email = ?
              WHERE id = ?`,
-            [name.trim(), studentclass.trim(), studentId]
+            [
+                name.trim(),
+                studentclass.trim(),
+                cleanAdmission,
+                cleanEmail,
+                studentId
+            ]
         );
 
         const [students] = await db.execute(
@@ -129,15 +196,26 @@ router.put('/students/:id', async (req, res) => {
             message: 'Student updated successfully',
             student: students[0]
         });
+
     } catch (error) {
         console.error(error.message);
+
+        if (error.code === 'ER_DUP_ENTRY') {
+            return res.status(409).json({
+                message: 'This admission number or email address is already registered to another student'
+            });
+        }
+
         res.status(500).json({
             message: 'Unable to update student'
         });
     }
 });
 
-// DELETE: Remove a student
+
+
+// DELETE STUDENT
+
 router.delete('/students/:id', async (req, res) => {
     try {
         const studentId = Number(req.params.id);
@@ -148,14 +226,59 @@ router.delete('/students/:id', async (req, res) => {
             });
         }
 
-        const [existing] = await db.execute(
-            'SELECT id FROM students WHERE id = ?',
+        const [students] = await db.execute(
+            'SELECT id, name, studentclass FROM students WHERE id = ?',
             [studentId]
         );
 
-        if (existing.length === 0) {
+        if (!students.length) {
             return res.status(404).json({
                 message: 'Student not found'
+            });
+        }
+
+        const student = students[0];
+        const linkedRecords = [];
+
+        const [users] = await db.execute(
+            'SELECT id FROM users WHERE student_id = ? LIMIT 1',
+            [studentId]
+        );
+
+        if (users.length) linkedRecords.push('login account');
+
+        const [feeAccounts] = await db.execute(
+            'SELECT id FROM student_fee_accounts WHERE student_id = ? LIMIT 1',
+            [studentId]
+        );
+
+        if (feeAccounts.length) linkedRecords.push('student fee accounts');
+
+        const [results] = await db.execute(
+            'SELECT id FROM results WHERE name = ? AND studentclass = ? LIMIT 1',
+            [student.name, student.studentclass]
+        );
+
+        if (results.length) linkedRecords.push('results');
+
+        const [attendance] = await db.execute(
+            'SELECT id FROM attendance WHERE studentname = ? AND studentclass = ? LIMIT 1',
+            [student.name, student.studentclass]
+        );
+
+        if (attendance.length) linkedRecords.push('attendance records');
+
+        const [fees] = await db.execute(
+            'SELECT id FROM fees WHERE studentname = ? AND studentclass = ? LIMIT 1',
+            [student.name, student.studentclass]
+        );
+
+        if (fees.length) linkedRecords.push('fee records');
+
+        if (linkedRecords.length) {
+            return res.status(409).json({
+                message: 'This student cannot be deleted because linked records exist.',
+                linkedRecords
             });
         }
 
@@ -167,20 +290,24 @@ router.delete('/students/:id', async (req, res) => {
         res.json({
             message: 'Student deleted successfully'
         });
+
     } catch (error) {
         console.error(error.message);
+
         res.status(500).json({
-            message: 'Unable to delete student'
+            message: 'Unable to delete student. Linked records may exist.'
         });
     }
 });
+
+
 
 
 // ======================================
 // TEACHERS MODULE
 // ======================================
 
-// GET: Retrieve all teachers
+// GET: Retrieve teachers
 router.get('/teachers', async (req, res) => {
     try {
         const [teachers] = await db.execute(
@@ -199,30 +326,42 @@ router.get('/teachers', async (req, res) => {
     }
 });
 
-// POST: Register a teacher
+// POST: Register teacher
 router.post('/teachers', async (req, res) => {
     try {
-        const { name, subject, email, phone } = req.body;
+        const { name, staff_id, subject, email, phone } = req.body;
 
         if (
-            !name?.trim() ||
-            !subject?.trim() ||
-            !email?.trim()
+            typeof name !== 'string' || !name.trim() ||
+            typeof staff_id !== 'string' || !staff_id.trim() ||
+            typeof subject !== 'string' || !subject.trim() ||
+            typeof email !== 'string' || !email.trim()
         ) {
             return res.status(400).json({
-                message: 'Name, subject and email are required'
+                message: 'Name, staff ID, subject and email are required'
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({
+                message: 'Please enter a valid email address'
             });
         }
 
         const [result] = await db.execute(
             `INSERT INTO teachers
-             (name, subject, email, phone)
-             VALUES (?, ?, ?, ?)`,
+             (name, staff_id, subject, email, phone)
+             VALUES (?, ?, ?, ?, ?)`,
             [
                 name.trim(),
+                staff_id.trim(),
                 subject.trim(),
-                email.trim(),
-                phone?.trim() || null
+                cleanEmail,
+                typeof phone === 'string' && phone.trim()
+                    ? phone.trim()
+                    : null
             ]
         );
 
@@ -235,12 +374,13 @@ router.post('/teachers', async (req, res) => {
             message: 'Teacher registered successfully',
             teacher: teachers[0]
         });
+
     } catch (error) {
         console.error(error.message);
 
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({
-                message: 'This email address is already registered'
+                message: 'This Staff ID or email address is already registered'
             });
         }
 
@@ -250,11 +390,11 @@ router.post('/teachers', async (req, res) => {
     }
 });
 
-// PUT: Update teacher details
+// PUT: Update teacher
 router.put('/teachers/:id', async (req, res) => {
     try {
         const teacherId = Number(req.params.id);
-        const { name, subject, email, phone } = req.body;
+        const { name, staff_id, subject, email, phone } = req.body;
 
         if (!Number.isInteger(teacherId) || teacherId < 1) {
             return res.status(400).json({
@@ -263,12 +403,21 @@ router.put('/teachers/:id', async (req, res) => {
         }
 
         if (
-            !name?.trim() ||
-            !subject?.trim() ||
-            !email?.trim()
+            typeof name !== 'string' || !name.trim() ||
+            typeof staff_id !== 'string' || !staff_id.trim() ||
+            typeof subject !== 'string' || !subject.trim() ||
+            typeof email !== 'string' || !email.trim()
         ) {
             return res.status(400).json({
-                message: 'Name, subject and email are required'
+                message: 'Name, staff ID, subject and email are required'
+            });
+        }
+
+        const cleanEmail = email.trim().toLowerCase();
+
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+            return res.status(400).json({
+                message: 'Please enter a valid email address'
             });
         }
 
@@ -277,7 +426,7 @@ router.put('/teachers/:id', async (req, res) => {
             [teacherId]
         );
 
-        if (existing.length === 0) {
+        if (!existing.length) {
             return res.status(404).json({
                 message: 'Teacher not found'
             });
@@ -285,13 +434,16 @@ router.put('/teachers/:id', async (req, res) => {
 
         await db.execute(
             `UPDATE teachers
-             SET name = ?, subject = ?, email = ?, phone = ?
+             SET name = ?, staff_id = ?, subject = ?, email = ?, phone = ?
              WHERE id = ?`,
             [
                 name.trim(),
+                staff_id.trim(),
                 subject.trim(),
-                email.trim(),
-                phone?.trim() || null,
+                cleanEmail,
+                typeof phone === 'string' && phone.trim()
+                    ? phone.trim()
+                    : null,
                 teacherId
             ]
         );
@@ -305,12 +457,13 @@ router.put('/teachers/:id', async (req, res) => {
             message: 'Teacher updated successfully',
             teacher: teachers[0]
         });
+
     } catch (error) {
         console.error(error.message);
 
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({
-                message: 'This email address is already registered'
+                message: 'This Staff ID or email address is already registered to another teacher'
             });
         }
 
@@ -320,7 +473,9 @@ router.put('/teachers/:id', async (req, res) => {
     }
 });
 
-// DELETE: Remove a teacher
+
+ // DELETE: Remove teacher
+
 router.delete('/teachers/:id', async (req, res) => {
     try {
         const teacherId = Number(req.params.id);
@@ -331,14 +486,45 @@ router.delete('/teachers/:id', async (req, res) => {
             });
         }
 
-        const [existing] = await db.execute(
-            'SELECT id FROM teachers WHERE id = ?',
+        const [teachers] = await db.execute(
+            'SELECT id, name FROM teachers WHERE id = ?',
             [teacherId]
         );
 
-        if (existing.length === 0) {
+        if (!teachers.length) {
             return res.status(404).json({
                 message: 'Teacher not found'
+            });
+        }
+
+        const teacher = teachers[0];
+        const linkedRecords = [];
+
+        const [users] = await db.execute(
+            'SELECT id FROM users WHERE teacher_id = ? LIMIT 1',
+            [teacherId]
+        );
+
+        if (users.length) linkedRecords.push('login account');
+
+        const [classes] = await db.execute(
+            'SELECT id FROM classes WHERE teacher = ? LIMIT 1',
+            [teacher.name]
+        );
+
+        if (classes.length) linkedRecords.push('class assignments');
+
+        const [timetable] = await db.execute(
+            'SELECT id FROM timetable WHERE teacher = ? LIMIT 1',
+            [teacher.name]
+        );
+
+        if (timetable.length) linkedRecords.push('timetable lessons');
+
+        if (linkedRecords.length) {
+            return res.status(409).json({
+                message: 'This teacher cannot be deleted because linked records exist.',
+                linkedRecords
             });
         }
 
@@ -350,10 +536,12 @@ router.delete('/teachers/:id', async (req, res) => {
         res.json({
             message: 'Teacher deleted successfully'
         });
+
     } catch (error) {
         console.error(error.message);
+
         res.status(500).json({
-            message: 'Unable to delete teacher'
+            message: 'Unable to delete teacher. Linked records may exist.'
         });
     }
 });
@@ -363,7 +551,6 @@ router.delete('/teachers/:id', async (req, res) => {
 // CLASSES MODULE
 // ======================================
 
-// GET: Retrieve all classes
 router.get('/classes', async (req, res) => {
     try {
         const [classes] = await db.execute(
@@ -376,13 +563,10 @@ router.get('/classes', async (req, res) => {
         });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to retrieve classes'
-        });
+        res.status(500).json({ message: 'Unable to retrieve classes' });
     }
 });
 
-// POST: Register a class
 router.post('/classes', async (req, res) => {
     try {
         const { name, teacher } = req.body;
@@ -409,22 +593,17 @@ router.post('/classes', async (req, res) => {
         });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to register class'
-        });
+        res.status(500).json({ message: 'Unable to register class' });
     }
 });
 
-// PUT: Update class details
 router.put('/classes/:id', async (req, res) => {
     try {
         const classId = Number(req.params.id);
         const { name, teacher } = req.body;
 
         if (!Number.isInteger(classId) || classId < 1) {
-            return res.status(400).json({
-                message: 'Invalid class ID'
-            });
+            return res.status(400).json({ message: 'Invalid class ID' });
         }
 
         if (!name?.trim() || !teacher?.trim()) {
@@ -438,16 +617,12 @@ router.put('/classes/:id', async (req, res) => {
             [classId]
         );
 
-        if (existing.length === 0) {
-            return res.status(404).json({
-                message: 'Class not found'
-            });
+        if (!existing.length) {
+            return res.status(404).json({ message: 'Class not found' });
         }
 
         await db.execute(
-            `UPDATE classes
-             SET name = ?, teacher = ?
-             WHERE id = ?`,
+            'UPDATE classes SET name = ?, teacher = ? WHERE id = ?',
             [name.trim(), teacher.trim(), classId]
         );
 
@@ -462,21 +637,16 @@ router.put('/classes/:id', async (req, res) => {
         });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to update class'
-        });
+        res.status(500).json({ message: 'Unable to update class' });
     }
 });
 
-// DELETE: Remove a class
 router.delete('/classes/:id', async (req, res) => {
     try {
         const classId = Number(req.params.id);
 
         if (!Number.isInteger(classId) || classId < 1) {
-            return res.status(400).json({
-                message: 'Invalid class ID'
-            });
+            return res.status(400).json({ message: 'Invalid class ID' });
         }
 
         const [existing] = await db.execute(
@@ -484,10 +654,8 @@ router.delete('/classes/:id', async (req, res) => {
             [classId]
         );
 
-        if (existing.length === 0) {
-            return res.status(404).json({
-                message: 'Class not found'
-            });
+        if (!existing.length) {
+            return res.status(404).json({ message: 'Class not found' });
         }
 
         await db.execute(
@@ -495,14 +663,10 @@ router.delete('/classes/:id', async (req, res) => {
             [classId]
         );
 
-        res.json({
-            message: 'Class deleted successfully'
-        });
+        res.json({ message: 'Class deleted successfully' });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to delete class'
-        });
+        res.status(500).json({ message: 'Unable to delete class' });
     }
 });
 
@@ -511,7 +675,6 @@ router.delete('/classes/:id', async (req, res) => {
 // RESULTS MODULE
 // ======================================
 
-// GET: Retrieve all results
 router.get('/results', async (req, res) => {
     try {
         const [results] = await db.execute(
@@ -524,22 +687,15 @@ router.get('/results', async (req, res) => {
         });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to retrieve results'
-        });
+        res.status(500).json({ message: 'Unable to retrieve results' });
     }
 });
 
-// POST: Save a student result
 router.post('/results', async (req, res) => {
     try {
         const { name, studentclass, subject, test, exam } = req.body;
 
-        if (
-            !name?.trim() ||
-            !studentclass?.trim() ||
-            !subject?.trim()
-        ) {
+        if (!name?.trim() || !studentclass?.trim() || !subject?.trim()) {
             return res.status(400).json({
                 message: 'Student name, class and subject are required'
             });
@@ -558,10 +714,8 @@ router.post('/results', async (req, res) => {
         const examScore = Number(exam);
 
         if (
-            !Number.isInteger(testScore) ||
-            testScore < 0 || testScore > 30 ||
-            !Number.isInteger(examScore) ||
-            examScore < 0 || examScore > 70
+            !Number.isInteger(testScore) || testScore < 0 || testScore > 30 ||
+            !Number.isInteger(examScore) || examScore < 0 || examScore > 70
         ) {
             return res.status(400).json({
                 message: 'Test score must be 0–30 and examination score 0–70'
@@ -574,14 +728,7 @@ router.post('/results', async (req, res) => {
             `INSERT INTO results
              (name, studentclass, subject, test, exam, total)
              VALUES (?, ?, ?, ?, ?, ?)`,
-            [
-                name.trim(),
-                studentclass.trim(),
-                subject.trim(),
-                testScore,
-                examScore,
-                total
-            ]
+            [name.trim(), studentclass.trim(), subject.trim(), testScore, examScore, total]
         );
 
         const [savedResults] = await db.execute(
@@ -595,29 +742,20 @@ router.post('/results', async (req, res) => {
         });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to save result'
-        });
+        res.status(500).json({ message: 'Unable to save result' });
     }
 });
 
-// PUT: Update a student result
 router.put('/results/:id', async (req, res) => {
     try {
         const resultId = Number(req.params.id);
         const { name, studentclass, subject, test, exam } = req.body;
 
         if (!Number.isInteger(resultId) || resultId < 1) {
-            return res.status(400).json({
-                message: 'Invalid result ID'
-            });
+            return res.status(400).json({ message: 'Invalid result ID' });
         }
 
-        if (
-            !name?.trim() ||
-            !studentclass?.trim() ||
-            !subject?.trim()
-        ) {
+        if (!name?.trim() || !studentclass?.trim() || !subject?.trim()) {
             return res.status(400).json({
                 message: 'Student name, class and subject are required'
             });
@@ -636,10 +774,8 @@ router.put('/results/:id', async (req, res) => {
         const examScore = Number(exam);
 
         if (
-            !Number.isInteger(testScore) ||
-            testScore < 0 || testScore > 30 ||
-            !Number.isInteger(examScore) ||
-            examScore < 0 || examScore > 70
+            !Number.isInteger(testScore) || testScore < 0 || testScore > 30 ||
+            !Number.isInteger(examScore) || examScore < 0 || examScore > 70
         ) {
             return res.status(400).json({
                 message: 'Test score must be 0–30 and examination score 0–70'
@@ -651,10 +787,8 @@ router.put('/results/:id', async (req, res) => {
             [resultId]
         );
 
-        if (existing.length === 0) {
-            return res.status(404).json({
-                message: 'Result not found'
-            });
+        if (!existing.length) {
+            return res.status(404).json({ message: 'Result not found' });
         }
 
         const total = testScore + examScore;
@@ -664,15 +798,7 @@ router.put('/results/:id', async (req, res) => {
              SET name = ?, studentclass = ?, subject = ?,
                  test = ?, exam = ?, total = ?
              WHERE id = ?`,
-            [
-                name.trim(),
-                studentclass.trim(),
-                subject.trim(),
-                testScore,
-                examScore,
-                total,
-                resultId
-            ]
+            [name.trim(), studentclass.trim(), subject.trim(), testScore, examScore, total, resultId]
         );
 
         const [updatedResults] = await db.execute(
@@ -686,21 +812,16 @@ router.put('/results/:id', async (req, res) => {
         });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to update result'
-        });
+        res.status(500).json({ message: 'Unable to update result' });
     }
 });
 
-// DELETE: Remove a student result
 router.delete('/results/:id', async (req, res) => {
     try {
         const resultId = Number(req.params.id);
 
         if (!Number.isInteger(resultId) || resultId < 1) {
-            return res.status(400).json({
-                message: 'Invalid result ID'
-            });
+            return res.status(400).json({ message: 'Invalid result ID' });
         }
 
         const [existing] = await db.execute(
@@ -708,10 +829,8 @@ router.delete('/results/:id', async (req, res) => {
             [resultId]
         );
 
-        if (existing.length === 0) {
-            return res.status(404).json({
-                message: 'Result not found'
-            });
+        if (!existing.length) {
+            return res.status(404).json({ message: 'Result not found' });
         }
 
         await db.execute(
@@ -719,14 +838,10 @@ router.delete('/results/:id', async (req, res) => {
             [resultId]
         );
 
-        res.json({
-            message: 'Result deleted successfully'
-        });
+        res.json({ message: 'Result deleted successfully' });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to delete result'
-        });
+        res.status(500).json({ message: 'Unable to delete result' });
     }
 });
 
@@ -735,7 +850,6 @@ router.delete('/results/:id', async (req, res) => {
 // ATTENDANCE MODULE
 // ======================================
 
-// GET: Retrieve all attendance records
 router.get('/attendance', async (req, res) => {
     try {
         const [attendance] = await db.execute(
@@ -754,19 +868,15 @@ router.get('/attendance', async (req, res) => {
     }
 });
 
-// POST: Record student attendance
 router.post('/attendance', async (req, res) => {
     try {
         const { studentname, studentclass, date, status } = req.body;
         const allowedStatuses = ['Present', 'Absent', 'Late'];
 
         if (
-            typeof studentname !== 'string' ||
-            !studentname.trim() ||
-            typeof studentclass !== 'string' ||
-            !studentclass.trim() ||
-            typeof date !== 'string' ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            typeof studentname !== 'string' || !studentname.trim() ||
+            typeof studentclass !== 'string' || !studentclass.trim() ||
+            typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
             !allowedStatuses.includes(status)
         ) {
             return res.status(400).json({
@@ -778,12 +888,7 @@ router.post('/attendance', async (req, res) => {
             `INSERT INTO attendance
              (studentname, studentclass, date, status)
              VALUES (?, ?, ?, ?)`,
-            [
-                studentname.trim(),
-                studentclass.trim(),
-                date,
-                status
-            ]
+            [studentname.trim(), studentclass.trim(), date, status]
         );
 
         const [records] = await db.execute(
@@ -803,7 +908,6 @@ router.post('/attendance', async (req, res) => {
     }
 });
 
-// PUT: Update an attendance record
 router.put('/attendance/:id', async (req, res) => {
     try {
         const attendanceId = Number(req.params.id);
@@ -811,18 +915,13 @@ router.put('/attendance/:id', async (req, res) => {
         const allowedStatuses = ['Present', 'Absent', 'Late'];
 
         if (!Number.isInteger(attendanceId) || attendanceId < 1) {
-            return res.status(400).json({
-                message: 'Invalid attendance ID'
-            });
+            return res.status(400).json({ message: 'Invalid attendance ID' });
         }
 
         if (
-            typeof studentname !== 'string' ||
-            !studentname.trim() ||
-            typeof studentclass !== 'string' ||
-            !studentclass.trim() ||
-            typeof date !== 'string' ||
-            !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+            typeof studentname !== 'string' || !studentname.trim() ||
+            typeof studentclass !== 'string' || !studentclass.trim() ||
+            typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
             !allowedStatuses.includes(status)
         ) {
             return res.status(400).json({
@@ -835,7 +934,7 @@ router.put('/attendance/:id', async (req, res) => {
             [attendanceId]
         );
 
-        if (existing.length === 0) {
+        if (!existing.length) {
             return res.status(404).json({
                 message: 'Attendance record not found'
             });
@@ -845,13 +944,7 @@ router.put('/attendance/:id', async (req, res) => {
             `UPDATE attendance
              SET studentname = ?, studentclass = ?, date = ?, status = ?
              WHERE id = ?`,
-            [
-                studentname.trim(),
-                studentclass.trim(),
-                date,
-                status,
-                attendanceId
-            ]
+            [studentname.trim(), studentclass.trim(), date, status, attendanceId]
         );
 
         const [records] = await db.execute(
@@ -871,15 +964,12 @@ router.put('/attendance/:id', async (req, res) => {
     }
 });
 
-// DELETE: Remove an attendance record
 router.delete('/attendance/:id', async (req, res) => {
     try {
         const attendanceId = Number(req.params.id);
 
         if (!Number.isInteger(attendanceId) || attendanceId < 1) {
-            return res.status(400).json({
-                message: 'Invalid attendance ID'
-            });
+            return res.status(400).json({ message: 'Invalid attendance ID' });
         }
 
         const [existing] = await db.execute(
@@ -887,7 +977,7 @@ router.delete('/attendance/:id', async (req, res) => {
             [attendanceId]
         );
 
-        if (existing.length === 0) {
+        if (!existing.length) {
             return res.status(404).json({
                 message: 'Attendance record not found'
             });
@@ -898,9 +988,7 @@ router.delete('/attendance/:id', async (req, res) => {
             [attendanceId]
         );
 
-        res.json({
-            message: 'Attendance deleted successfully'
-        });
+        res.json({ message: 'Attendance deleted successfully' });
     } catch (error) {
         console.error(error.message);
         res.status(500).json({
@@ -914,7 +1002,6 @@ router.delete('/attendance/:id', async (req, res) => {
 // FEE STRUCTURE MODULE
 // ======================================
 
-// GET: Retrieve approved fee amounts
 router.get('/fee-structure', async (req, res) => {
     try {
         const [feeStructure] = await db.execute(
@@ -937,29 +1024,21 @@ router.get('/fee-structure', async (req, res) => {
 
 // ======================================
 // OLD FEES MODULE
-// PRESERVED FOR EXISTING FUNCTIONALITY
 // ======================================
 
-// GET: Retrieve all old fee records
 router.get('/fees', async (req, res) => {
     try {
         const [fees] = await db.execute(
             'SELECT * FROM fees ORDER BY id DESC'
         );
 
-        res.json({
-            message: 'Fees retrieved successfully',
-            fees
-        });
+        res.json({ message: 'Fees retrieved successfully', fees });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to retrieve fee records'
-        });
+        res.status(500).json({ message: 'Unable to retrieve fee records' });
     }
 });
 
-// POST: Record an old fee payment
 router.post('/fees', async (req, res) => {
     try {
         const {
@@ -974,12 +1053,9 @@ router.post('/fees', async (req, res) => {
         const paid = Number(amountpaid);
 
         if (
-            typeof studentname !== 'string' ||
-            !studentname.trim() ||
-            typeof studentclass !== 'string' ||
-            !studentclass.trim() ||
-            typeof feedescription !== 'string' ||
-            !feedescription.trim()
+            typeof studentname !== 'string' || !studentname.trim() ||
+            typeof studentclass !== 'string' || !studentclass.trim() ||
+            typeof feedescription !== 'string' || !feedescription.trim()
         ) {
             return res.status(400).json({
                 message: 'Student name, class and fee description are required'
@@ -989,10 +1065,8 @@ router.post('/fees', async (req, res) => {
         if (
             totalamount === '' || totalamount === undefined ||
             amountpaid === '' || amountpaid === undefined ||
-            !Number.isFinite(total) ||
-            !Number.isFinite(paid) ||
-            total < 0 ||
-            paid < 0
+            !Number.isFinite(total) || !Number.isFinite(paid) ||
+            total < 0 || paid < 0
         ) {
             return res.status(400).json({
                 message: 'Please enter valid fee amounts'
@@ -1009,13 +1083,7 @@ router.post('/fees', async (req, res) => {
             `INSERT INTO fees
              (studentname, studentclass, feedescription, totalamount, amountpaid)
              VALUES (?, ?, ?, ?, ?)`,
-            [
-                studentname.trim(),
-                studentclass.trim(),
-                feedescription.trim(),
-                total,
-                paid
-            ]
+            [studentname.trim(), studentclass.trim(), feedescription.trim(), total, paid]
         );
 
         const [savedFees] = await db.execute(
@@ -1029,17 +1097,13 @@ router.post('/fees', async (req, res) => {
         });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to record fee payment'
-        });
+        res.status(500).json({ message: 'Unable to record fee payment' });
     }
 });
 
-// PUT: Update an old fee payment
 router.put('/fees/:id', async (req, res) => {
     try {
         const feeId = Number(req.params.id);
-
         const {
             studentname,
             studentclass,
@@ -1052,18 +1116,13 @@ router.put('/fees/:id', async (req, res) => {
         const paid = Number(amountpaid);
 
         if (!Number.isInteger(feeId) || feeId < 1) {
-            return res.status(400).json({
-                message: 'Invalid fee record ID'
-            });
+            return res.status(400).json({ message: 'Invalid fee record ID' });
         }
 
         if (
-            typeof studentname !== 'string' ||
-            !studentname.trim() ||
-            typeof studentclass !== 'string' ||
-            !studentclass.trim() ||
-            typeof feedescription !== 'string' ||
-            !feedescription.trim()
+            typeof studentname !== 'string' || !studentname.trim() ||
+            typeof studentclass !== 'string' || !studentclass.trim() ||
+            typeof feedescription !== 'string' || !feedescription.trim()
         ) {
             return res.status(400).json({
                 message: 'Student name, class and fee description are required'
@@ -1073,10 +1132,8 @@ router.put('/fees/:id', async (req, res) => {
         if (
             totalamount === '' || totalamount === undefined ||
             amountpaid === '' || amountpaid === undefined ||
-            !Number.isFinite(total) ||
-            !Number.isFinite(paid) ||
-            total < 0 ||
-            paid < 0
+            !Number.isFinite(total) || !Number.isFinite(paid) ||
+            total < 0 || paid < 0
         ) {
             return res.status(400).json({
                 message: 'Please enter valid fee amounts'
@@ -1094,10 +1151,8 @@ router.put('/fees/:id', async (req, res) => {
             [feeId]
         );
 
-        if (existing.length === 0) {
-            return res.status(404).json({
-                message: 'Fee record not found'
-            });
+        if (!existing.length) {
+            return res.status(404).json({ message: 'Fee record not found' });
         }
 
         await db.execute(
@@ -1105,14 +1160,7 @@ router.put('/fees/:id', async (req, res) => {
              SET studentname = ?, studentclass = ?, feedescription = ?,
                  totalamount = ?, amountpaid = ?
              WHERE id = ?`,
-            [
-                studentname.trim(),
-                studentclass.trim(),
-                feedescription.trim(),
-                total,
-                paid,
-                feeId
-            ]
+            [studentname.trim(), studentclass.trim(), feedescription.trim(), total, paid, feeId]
         );
 
         const [updatedFees] = await db.execute(
@@ -1126,21 +1174,16 @@ router.put('/fees/:id', async (req, res) => {
         });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to update fee payment'
-        });
+        res.status(500).json({ message: 'Unable to update fee payment' });
     }
 });
 
-// DELETE: Remove an old fee record
 router.delete('/fees/:id', async (req, res) => {
     try {
         const feeId = Number(req.params.id);
 
         if (!Number.isInteger(feeId) || feeId < 1) {
-            return res.status(400).json({
-                message: 'Invalid fee record ID'
-            });
+            return res.status(400).json({ message: 'Invalid fee record ID' });
         }
 
         const [existing] = await db.execute(
@@ -1148,10 +1191,8 @@ router.delete('/fees/:id', async (req, res) => {
             [feeId]
         );
 
-        if (existing.length === 0) {
-            return res.status(404).json({
-                message: 'Fee record not found'
-            });
+        if (!existing.length) {
+            return res.status(404).json({ message: 'Fee record not found' });
         }
 
         await db.execute(
@@ -1159,14 +1200,10 @@ router.delete('/fees/:id', async (req, res) => {
             [feeId]
         );
 
-        res.json({
-            message: 'Fee payment deleted successfully'
-        });
+        res.json({ message: 'Fee payment deleted successfully' });
     } catch (error) {
         console.error(error.message);
-        res.status(500).json({
-            message: 'Unable to delete fee payment'
-        });
+        res.status(500).json({ message: 'Unable to delete fee payment' });
     }
 });
 
@@ -1175,7 +1212,6 @@ router.delete('/fees/:id', async (req, res) => {
 // NEW STUDENT FEE ACCOUNTS MODULE
 // ======================================
 
-// GET: Retrieve all student fee accounts
 router.get('/fee-accounts', async (req, res) => {
     try {
         const [accounts] = await db.execute(
@@ -1191,10 +1227,8 @@ router.get('/fee-accounts', async (req, res) => {
                 (sfa.amount_due - sfa.amount_paid) AS balance,
                 sfa.created_at
              FROM student_fee_accounts sfa
-             JOIN students s
-                ON s.id = sfa.student_id
-             JOIN fee_structure fs
-                ON fs.id = sfa.fee_structure_id
+             JOIN students s ON s.id = sfa.student_id
+             JOIN fee_structure fs ON fs.id = sfa.fee_structure_id
              ORDER BY s.name, fs.feedescription`
         );
 
@@ -1210,21 +1244,16 @@ router.get('/fee-accounts', async (req, res) => {
     }
 });
 
-
-// POST: Create accounts for several selected fees
 router.post('/fee-accounts', async (req, res) => {
     let connection;
 
     try {
         const { studentId, feeStructureIds } = req.body;
-
         const studentID = Number(studentId);
 
         if (
-            !Number.isInteger(studentID) ||
-            studentID < 1 ||
-            !Array.isArray(feeStructureIds) ||
-            feeStructureIds.length === 0
+            !Number.isInteger(studentID) || studentID < 1 ||
+            !Array.isArray(feeStructureIds) || feeStructureIds.length === 0
         ) {
             return res.status(400).json({
                 message: 'Select a valid student and at least one fee'
@@ -1233,11 +1262,7 @@ router.post('/fee-accounts', async (req, res) => {
 
         const selectedIds = [...new Set(feeStructureIds.map(Number))];
 
-        if (
-            selectedIds.some(
-                id => !Number.isInteger(id) || id < 1
-            )
-        ) {
+        if (selectedIds.some(id => !Number.isInteger(id) || id < 1)) {
             return res.status(400).json({
                 message: 'One or more selected fee IDs are invalid'
             });
@@ -1251,16 +1276,12 @@ router.post('/fee-accounts', async (req, res) => {
             [studentID]
         );
 
-        if (students.length === 0) {
+        if (!students.length) {
             await connection.rollback();
-
-            return res.status(404).json({
-                message: 'Student not found'
-            });
+            return res.status(404).json({ message: 'Student not found' });
         }
 
         const student = students[0];
-
         const placeholders = selectedIds.map(() => '?').join(',');
 
         const [approvedFees] = await connection.execute(
@@ -1273,7 +1294,6 @@ router.post('/fee-accounts', async (req, res) => {
 
         if (approvedFees.length !== selectedIds.length) {
             await connection.rollback();
-
             return res.status(400).json({
                 message: 'One or more selected fees do not belong to this student class'
             });
@@ -1284,14 +1304,12 @@ router.post('/fee-accounts', async (req, res) => {
 
         for (const fee of approvedFees) {
             const [existing] = await connection.execute(
-                `SELECT id
-                 FROM student_fee_accounts
-                 WHERE student_id = ?
-                 AND fee_structure_id = ?`,
+                `SELECT id FROM student_fee_accounts
+                 WHERE student_id = ? AND fee_structure_id = ?`,
                 [studentID, fee.id]
             );
 
-            if (existing.length > 0) {
+            if (existing.length) {
                 existingAccounts.push(fee.feedescription);
                 continue;
             }
@@ -1324,21 +1342,15 @@ router.post('/fee-accounts', async (req, res) => {
             createdAccounts,
             existingAccounts
         });
-
     } catch (error) {
-        if (connection) {
-            await connection.rollback();
-        }
+        if (connection) await connection.rollback();
 
         console.error(error.message);
-
         res.status(500).json({
             message: 'Unable to create student fee accounts'
         });
     } finally {
-        if (connection) {
-            connection.release();
-        }
+        if (connection) connection.release();
     }
 });
 
@@ -1347,16 +1359,13 @@ router.post('/fee-accounts', async (req, res) => {
 // EDIT AND DELETE STUDENT FEE ACCOUNTS
 // ======================================
 
-// PUT: Edit the amount due for an individual fee
 router.put('/fee-accounts/:id', async (req, res) => {
     try {
         const accountId = Number(req.params.id);
         const amountDue = Number(req.body.amountDue);
 
         if (!Number.isInteger(accountId) || accountId < 1) {
-            return res.status(400).json({
-                message: 'Invalid fee account ID'
-            });
+            return res.status(400).json({ message: 'Invalid fee account ID' });
         }
 
         if (
@@ -1377,10 +1386,8 @@ router.put('/fee-accounts/:id', async (req, res) => {
             [accountId]
         );
 
-        if (accounts.length === 0) {
-            return res.status(404).json({
-                message: 'Fee account not found'
-            });
+        if (!accounts.length) {
+            return res.status(404).json({ message: 'Fee account not found' });
         }
 
         if (amountDue < Number(accounts[0].amount_paid)) {
@@ -1390,20 +1397,14 @@ router.put('/fee-accounts/:id', async (req, res) => {
         }
 
         await db.execute(
-            `UPDATE student_fee_accounts
-             SET amount_due = ?
-             WHERE id = ?`,
+            'UPDATE student_fee_accounts SET amount_due = ? WHERE id = ?',
             [amountDue, accountId]
         );
 
         const [updated] = await db.execute(
-            `SELECT
-                id,
-                amount_due,
-                amount_paid,
-                (amount_due - amount_paid) AS balance
-             FROM student_fee_accounts
-             WHERE id = ?`,
+            `SELECT id, amount_due, amount_paid,
+             (amount_due - amount_paid) AS balance
+             FROM student_fee_accounts WHERE id = ?`,
             [accountId]
         );
 
@@ -1411,70 +1412,173 @@ router.put('/fee-accounts/:id', async (req, res) => {
             message: 'Fee amount updated successfully',
             account: updated[0]
         });
-
     } catch (error) {
         console.error(error.message);
-
-        res.status(500).json({
-            message: 'Unable to update fee amount'
-        });
+        res.status(500).json({ message: 'Unable to update fee amount' });
     }
 });
 
 
-// DELETE: Delete an individual fee account
-router.delete('/fee-accounts/:id', async (req, res) => {
-    try {
-        const accountId = Number(req.params.id);
+// ADMIN ONLY: Delete a fee account.
+// It cannot be deleted while payment history exists.
 
-        if (!Number.isInteger(accountId) || accountId < 1) {
-            return res.status(400).json({
-                message: 'Invalid fee account ID'
+router.delete(
+    '/fee-accounts/:id',
+    verifyToken,
+    verifyRole('admin'),
+    async (req, res) => {
+        try {
+            const accountId = Number(req.params.id);
+
+            if (!Number.isInteger(accountId) || accountId < 1) {
+                return res.status(400).json({
+                    message: 'Invalid fee account ID'
+                });
+            }
+
+            const [accounts] = await db.execute(
+                'SELECT id FROM student_fee_accounts WHERE id = ?',
+                [accountId]
+            );
+
+            if (!accounts.length) {
+                return res.status(404).json({
+                    message: 'Fee account not found'
+                });
+            }
+
+            const [payments] = await db.execute(
+                `SELECT id FROM fee_payments
+                 WHERE student_fee_account_id = ?
+                 LIMIT 1`,
+                [accountId]
+            );
+
+            if (payments.length) {
+                return res.status(409).json({
+                    message: 'This fee cannot be deleted because it has payment history. Delete its payments first.'
+                });
+            }
+
+            await db.execute(
+                'DELETE FROM student_fee_accounts WHERE id = ?',
+                [accountId]
+            );
+
+            res.json({ message: 'Fee account deleted successfully' });
+        } catch (error) {
+            console.error(error.message);
+            res.status(500).json({
+                message: 'Unable to delete fee account'
             });
         }
-
-        const [accounts] = await db.execute(
-            'SELECT id FROM student_fee_accounts WHERE id = ?',
-            [accountId]
-        );
-
-        if (accounts.length === 0) {
-            return res.status(404).json({
-                message: 'Fee account not found'
-            });
-        }
-
-        const [payments] = await db.execute(
-            `SELECT id
-             FROM fee_payments
-             WHERE student_fee_account_id = ?
-             LIMIT 1`,
-            [accountId]
-        );
-
-        if (payments.length > 0) {
-            return res.status(409).json({
-                message: 'This fee cannot be deleted because it has payment history'
-            });
-        }
-
-        await db.execute(
-            'DELETE FROM student_fee_accounts WHERE id = ?',
-            [accountId]
-        );
-
-        res.json({
-            message: 'Fee account deleted successfully'
-        });
-
-    } catch (error) {
-        console.error(error.message);
-
-        res.status(500).json({
-            message: 'Unable to delete fee account'
-        });
     }
-});
+);
+
+
+// ======================================
+// DELETE ALL FEE DETAILS FOR ONE STUDENT
+// ADMIN ONLY
+// ======================================
+
+
+router.delete(
+    '/student-fee-records/:studentId',
+    verifyToken,
+    verifyRole('admin'),
+    async (req, res) => {
+        let connection;
+
+        try {
+            const studentId = Number(req.params.studentId);
+
+            if (!Number.isInteger(studentId) || studentId < 1) {
+                return res.status(400).json({
+                    message: 'Invalid student ID'
+                });
+            }
+
+            connection = await db.getConnection();
+            await connection.beginTransaction();
+
+            // Confirm that the student exists
+            const [students] = await connection.execute(
+                'SELECT id, name FROM students WHERE id = ? FOR UPDATE',
+                [studentId]
+            );
+
+            if (!students.length) {
+                await connection.rollback();
+
+                return res.status(404).json({
+                    message: 'Student not found'
+                });
+            }
+
+            // Find all fee accounts belonging to this student
+            const [accounts] = await connection.execute(
+                `SELECT id FROM student_fee_accounts
+                 WHERE student_id = ?
+                 FOR UPDATE`,
+                [studentId]
+            );
+
+            if (!accounts.length) {
+                await connection.rollback();
+
+                return res.status(404).json({
+                    message: 'This student has no fee records to delete'
+                });
+            }
+
+            // Check whether payment history exists
+            const [payments] = await connection.execute(
+                `SELECT fp.id
+                 FROM fee_payments fp
+                 INNER JOIN student_fee_accounts sfa
+                 ON fp.student_fee_account_id = sfa.id
+                 WHERE sfa.student_id = ?
+                 LIMIT 1`,
+                [studentId]
+            );
+
+            // Preserve payment history
+            if (payments.length) {
+                await connection.rollback();
+
+                return res.status(409).json({
+                    message: 'These fee records have payment history and cannot be deleted. Payment records must be preserved.'
+                });
+            }
+
+            // Delete fee accounts only when no payments exist
+            await connection.execute(
+                `DELETE FROM student_fee_accounts
+                 WHERE student_id = ?`,
+                [studentId]
+            );
+
+            await connection.commit();
+
+            res.json({
+                message: `Fee records for ${students[0].name} deleted successfully`,
+                studentId
+            });
+
+        } catch (error) {
+            if (connection) await connection.rollback();
+
+            console.error(error.message);
+
+            res.status(500).json({
+                message: 'Unable to delete the student fee records'
+            });
+
+        } finally {
+            if (connection) connection.release();
+        }
+    }
+);
 
 
 
@@ -1482,7 +1586,6 @@ router.delete('/fee-accounts/:id', async (req, res) => {
 // INDIVIDUAL FEE PAYMENT MODULE
 // ======================================
 
-// POST: Make a payment towards one selected fee
 router.post('/fee-accounts/:id/payments', async (req, res) => {
     let connection;
 
@@ -1518,23 +1621,18 @@ router.post('/fee-accounts/:id/payments', async (req, res) => {
             [accountId]
         );
 
-        if (accounts.length === 0) {
+        if (!accounts.length) {
             await connection.rollback();
-
             return res.status(404).json({
                 message: 'Student fee account not found'
             });
         }
 
         const account = accounts[0];
-
-        const balance =
-            Number(account.amount_due) -
-            Number(account.amount_paid);
+        const balance = Number(account.amount_due) - Number(account.amount_paid);
 
         if (amountPaid > balance) {
             await connection.rollback();
-
             return res.status(400).json({
                 message: 'Payment cannot be greater than the outstanding balance',
                 balance
@@ -1556,13 +1654,9 @@ router.post('/fee-accounts/:id/payments', async (req, res) => {
         );
 
         const [updatedAccounts] = await connection.execute(
-            `SELECT
-                id,
-                amount_due,
-                amount_paid,
-                (amount_due - amount_paid) AS balance
-             FROM student_fee_accounts
-             WHERE id = ?`,
+            `SELECT id, amount_due, amount_paid,
+             (amount_due - amount_paid) AS balance
+             FROM student_fee_accounts WHERE id = ?`,
             [accountId]
         );
 
@@ -1572,21 +1666,13 @@ router.post('/fee-accounts/:id/payments', async (req, res) => {
             message: 'Payment recorded successfully',
             account: updatedAccounts[0]
         });
-
     } catch (error) {
-        if (connection) {
-            await connection.rollback();
-        }
+        if (connection) await connection.rollback();
 
         console.error(error.message);
-
-        res.status(500).json({
-            message: 'Unable to record payment'
-        });
+        res.status(500).json({ message: 'Unable to record payment' });
     } finally {
-        if (connection) {
-            connection.release();
-        }
+        if (connection) connection.release();
     }
 });
 
@@ -1595,7 +1681,6 @@ router.post('/fee-accounts/:id/payments', async (req, res) => {
 // PAYMENT HISTORY MODULE
 // ======================================
 
-// GET: Retrieve payment history for one fee account
 router.get('/fee-accounts/:id/payments', async (req, res) => {
     try {
         const accountId = Number(req.params.id);
@@ -1611,15 +1696,14 @@ router.get('/fee-accounts/:id/payments', async (req, res) => {
             [accountId]
         );
 
-        if (accounts.length === 0) {
+        if (!accounts.length) {
             return res.status(404).json({
                 message: 'Student fee account not found'
             });
         }
 
         const [payments] = await db.execute(
-            `SELECT *
-             FROM fee_payments
+            `SELECT * FROM fee_payments
              WHERE student_fee_account_id = ?
              ORDER BY payment_date DESC, id DESC`,
             [accountId]
@@ -1638,11 +1722,227 @@ router.get('/fee-accounts/:id/payments', async (req, res) => {
 });
 
 
+// ======================================
+// DELETE INDIVIDUAL PAYMENT
+// ADMIN ONLY
+// ======================================
+
+router.delete(
+    '/fee-accounts/:id/payments/:paymentId',
+    verifyToken,
+    verifyRole('admin'),
+    async (req, res) => {
+        let connection;
+
+        try {
+            const accountId = Number(req.params.id);
+            const paymentId = Number(req.params.paymentId);
+
+            if (
+                !Number.isInteger(accountId) || accountId < 1 ||
+                !Number.isInteger(paymentId) || paymentId < 1
+            ) {
+                return res.status(400).json({
+                    message: 'Invalid fee account or payment ID'
+                });
+            }
+
+            connection = await db.getConnection();
+            await connection.beginTransaction();
+
+            // Lock the fee account first
+            const [accounts] = await connection.execute(
+                `SELECT id
+                 FROM student_fee_accounts
+                 WHERE id = ?
+                 FOR UPDATE`,
+                [accountId]
+            );
+
+            if (!accounts.length) {
+                await connection.rollback();
+                return res.status(404).json({
+                    message: 'Fee account not found'
+                });
+            }
+
+            // Make sure this payment belongs to this fee account
+            const [payments] = await connection.execute(
+                `SELECT id
+                 FROM fee_payments
+                 WHERE id = ?
+                 AND student_fee_account_id = ?
+                 FOR UPDATE`,
+                [paymentId, accountId]
+            );
+
+            if (!payments.length) {
+                await connection.rollback();
+                return res.status(404).json({
+                    message: 'Payment record not found'
+                });
+            }
+
+            // Delete only the selected payment
+            await connection.execute(
+                `DELETE FROM fee_payments
+                 WHERE id = ?
+                 AND student_fee_account_id = ?`,
+                [paymentId, accountId]
+            );
+
+            // Recalculate the total from the remaining payment records
+            const [totals] = await connection.execute(
+                `SELECT COALESCE(SUM(amount_paid), 0) AS totalPaid
+                 FROM fee_payments
+                 WHERE student_fee_account_id = ?`,
+                [accountId]
+            );
+
+            const totalPaid = Number(totals[0].totalPaid);
+
+            await connection.execute(
+                `UPDATE student_fee_accounts
+                 SET amount_paid = ?
+                 WHERE id = ?`,
+                [totalPaid, accountId]
+            );
+
+            const [updatedAccounts] = await connection.execute(
+                `SELECT id, amount_due, amount_paid,
+                 (amount_due - amount_paid) AS balance
+                 FROM student_fee_accounts
+                 WHERE id = ?`,
+                [accountId]
+            );
+
+            await connection.commit();
+
+            res.json({
+                message: 'Payment deleted successfully',
+                account: updatedAccounts[0]
+            });
+        } catch (error) {
+            if (connection) await connection.rollback();
+
+            console.error(error.message);
+            res.status(500).json({
+                message: 'Unable to delete payment'
+            });
+        } finally {
+            if (connection) connection.release();
+        }
+    }
+);
 
 
- // ======================================
- // TIMETABLE MODULE
- // ======================================
+// ======================================
+// ADMIN ACCOUNT APPROVAL MODULE
+// ======================================
+
+// VIEW ACCOUNTS WAITING FOR APPROVAL
+router.get(
+    '/admin/pending-accounts',
+    verifyToken,
+    verifyRole('admin'),
+    async (req, res) => {
+        try {
+            const [accounts] = await db.execute(
+                `SELECT
+                    id,
+                    fullname,
+                    email,
+                    role,
+                    student_id,
+                    teacher_id,
+                    account_status,
+                    created_at
+                 FROM users
+                 WHERE account_status = 'pending'
+                 ORDER BY created_at DESC`
+            );
+
+            res.json({
+                message: 'Pending accounts retrieved successfully',
+                accounts
+            });
+
+        } catch (error) {
+            console.error(error.message);
+
+            res.status(500).json({
+                message: 'Unable to retrieve pending accounts'
+            });
+        }
+    }
+);
+
+
+// APPROVE OR REJECT AN ACCOUNT
+router.put(
+    '/admin/accounts/:id/status',
+    verifyToken,
+    verifyRole('admin'),
+    async (req, res) => {
+        try {
+            const accountId = Number(req.params.id);
+            const { account_status } = req.body;
+
+            if (!Number.isInteger(accountId) || accountId < 1) {
+                return res.status(400).json({
+                    message: 'Invalid account ID'
+                });
+            }
+
+            if (!['approved', 'rejected'].includes(account_status)) {
+                return res.status(400).json({
+                    message: 'Status must be approved or rejected'
+                });
+            }
+
+            const [accounts] = await db.execute(
+                `SELECT id, fullname, role, account_status
+                 FROM users
+                 WHERE id = ?
+                 AND role IN ('student', 'teacher')`,
+                [accountId]
+            );
+
+            if (!accounts.length) {
+                return res.status(404).json({
+                    message: 'Student or teacher account not found'
+                });
+            }
+
+            await db.execute(
+                `UPDATE users
+                 SET account_status = ?
+                 WHERE id = ?`,
+                [account_status, accountId]
+            );
+
+            res.json({
+                message: account_status === 'approved'
+                    ? 'Account approved successfully'
+                    : 'Account rejected successfully',
+                accountId,
+                account_status
+            });
+
+        } catch (error) {
+            console.error(error.message);
+
+            res.status(500).json({
+                message: 'Unable to update account status'
+            });
+        }
+    }
+);
+
+
+// ======================================
+// TIMETABLE MODULE
+// ======================================
 
 const allowedDays = [
     'Monday',
@@ -1666,7 +1966,6 @@ const validTime = (time) => {
         /^([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/.test(time);
 };
 
-// Check lesson details
 const validateLesson = (data) => {
     const {
         studentclass,
@@ -1680,10 +1979,8 @@ const validateLesson = (data) => {
     if (
         !allowedClasses.includes(studentclass) ||
         !allowedDays.includes(day) ||
-        typeof subject !== 'string' ||
-        !subject.trim() ||
-        typeof teacher !== 'string' ||
-        !teacher.trim() ||
+        typeof subject !== 'string' || !subject.trim() ||
+        typeof teacher !== 'string' || !teacher.trim() ||
         !validTime(start_time) ||
         !validTime(end_time)
     ) {
@@ -1697,7 +1994,6 @@ const validateLesson = (data) => {
     return null;
 };
 
-// Check whether another lesson overlaps
 const checkLessonConflict = async (
     studentclass,
     day,
@@ -1706,20 +2002,14 @@ const checkLessonConflict = async (
     excludeId = null
 ) => {
     let query = `
-        SELECT id
-        FROM timetable
+        SELECT id FROM timetable
         WHERE studentclass = ?
         AND day = ?
         AND start_time < ?
         AND end_time > ?
     `;
 
-    const values = [
-        studentclass,
-        day,
-        end_time,
-        start_time
-    ];
+    const values = [studentclass, day, end_time, start_time];
 
     if (excludeId !== null) {
         query += ' AND id != ?';
@@ -1727,21 +2017,14 @@ const checkLessonConflict = async (
     }
 
     const [conflicts] = await db.execute(query, values);
-
     return conflicts.length > 0;
 };
 
-
-// GET: Retrieve timetable for all classes or one selected class
 router.get('/timetable', async (req, res) => {
     try {
         const { studentclass } = req.query;
 
-        let query = `
-            SELECT *
-            FROM timetable
-        `;
-
+        let query = 'SELECT * FROM timetable';
         const values = [];
 
         if (studentclass) {
@@ -1761,18 +2044,12 @@ router.get('/timetable', async (req, res) => {
             message: 'Timetable retrieved successfully',
             timetable
         });
-
     } catch (error) {
         console.error(error.message);
-
-        res.status(500).json({
-            message: 'Unable to retrieve timetable'
-        });
+        res.status(500).json({ message: 'Unable to retrieve timetable' });
     }
 });
 
-
-// POST: Add a lesson
 router.post('/timetable', async (req, res) => {
     try {
         const {
@@ -1787,9 +2064,7 @@ router.post('/timetable', async (req, res) => {
         const validationError = validateLesson(req.body);
 
         if (validationError) {
-            return res.status(400).json({
-                message: validationError
-            });
+            return res.status(400).json({ message: validationError });
         }
 
         const conflict = await checkLessonConflict(
@@ -1809,14 +2084,7 @@ router.post('/timetable', async (req, res) => {
             `INSERT INTO timetable
              (studentclass, day, subject, teacher, start_time, end_time)
              VALUES (?, ?, ?, ?, ?, ?)`,
-            [
-                studentclass,
-                day,
-                subject.trim(),
-                teacher.trim(),
-                start_time,
-                end_time
-            ]
+            [studentclass, day, subject.trim(), teacher.trim(), start_time, end_time]
         );
 
         const [savedLessons] = await db.execute(
@@ -1828,18 +2096,12 @@ router.post('/timetable', async (req, res) => {
             message: 'Lesson added successfully',
             lesson: savedLessons[0]
         });
-
     } catch (error) {
         console.error(error.message);
-
-        res.status(500).json({
-            message: 'Unable to add lesson'
-        });
+        res.status(500).json({ message: 'Unable to add lesson' });
     }
 });
 
-
-// PUT: Edit a lesson
 router.put('/timetable/:id', async (req, res) => {
     try {
         const lessonId = Number(req.params.id);
@@ -1853,9 +2115,7 @@ router.put('/timetable/:id', async (req, res) => {
         const validationError = validateLesson(req.body);
 
         if (validationError) {
-            return res.status(400).json({
-                message: validationError
-            });
+            return res.status(400).json({ message: validationError });
         }
 
         const {
@@ -1872,7 +2132,7 @@ router.put('/timetable/:id', async (req, res) => {
             [lessonId]
         );
 
-        if (existing.length === 0) {
+        if (!existing.length) {
             return res.status(404).json({
                 message: 'Timetable lesson not found'
             });
@@ -1894,22 +2154,10 @@ router.put('/timetable/:id', async (req, res) => {
 
         await db.execute(
             `UPDATE timetable
-             SET studentclass = ?,
-                 day = ?,
-                 subject = ?,
-                 teacher = ?,
-                 start_time = ?,
-                 end_time = ?
+             SET studentclass = ?, day = ?, subject = ?, teacher = ?,
+                 start_time = ?, end_time = ?
              WHERE id = ?`,
-            [
-                studentclass,
-                day,
-                subject.trim(),
-                teacher.trim(),
-                start_time,
-                end_time,
-                lessonId
-            ]
+            [studentclass, day, subject.trim(), teacher.trim(), start_time, end_time, lessonId]
         );
 
         const [updatedLessons] = await db.execute(
@@ -1921,18 +2169,14 @@ router.put('/timetable/:id', async (req, res) => {
             message: 'Timetable lesson updated successfully',
             lesson: updatedLessons[0]
         });
-
     } catch (error) {
         console.error(error.message);
-
         res.status(500).json({
             message: 'Unable to update timetable lesson'
         });
     }
 });
 
-
-// DELETE: Remove a lesson
 router.delete('/timetable/:id', async (req, res) => {
     try {
         const lessonId = Number(req.params.id);
@@ -1948,7 +2192,7 @@ router.delete('/timetable/:id', async (req, res) => {
             [lessonId]
         );
 
-        if (existing.length === 0) {
+        if (!existing.length) {
             return res.status(404).json({
                 message: 'Timetable lesson not found'
             });
@@ -1959,18 +2203,15 @@ router.delete('/timetable/:id', async (req, res) => {
             [lessonId]
         );
 
-        res.json({
-            message: 'Timetable lesson deleted successfully'
-        });
-
+        res.json({ message: 'Timetable lesson deleted successfully' });
     } catch (error) {
         console.error(error.message);
-
         res.status(500).json({
             message: 'Unable to delete timetable lesson'
         });
     }
 });
+
 
 // ======================================
 // EXPORT ROUTER

@@ -12,73 +12,58 @@ const SCHOOL_CLASSES = [
     'SS 3'
 ];
 
-function Fees() {
+function Students() {
     const [students, setStudents] = useState([]);
-    const [feeStructure, setFeeStructure] = useState([]);
-    const [accounts, setAccounts] = useState([]);
-    const [payments, setPayments] = useState([]);
 
-    const [studentName, setStudentName] = useState('');
-    const [studentClass, setStudentClass] = useState('');
-    const [selectedFees, setSelectedFees] = useState([]);
+    const [studentname, setStudentname] = useState('');
+    const [studentclass, setStudentclass] = useState('');
+    const [admissionNumber, setAdmissionNumber] = useState('');
+    const [email, setEmail] = useState('');
 
-    const [selectedAccount, setSelectedAccount] = useState('');
-    const [amountPaid, setAmountPaid] = useState('');
-
+    const [editId, setEditId] = useState(null);
     const [search, setSearch] = useState('');
+
     const [loading, setLoading] = useState(true);
     const [saving, setSaving] = useState(false);
 
-    function formatMoney(amount) {
-        return Number(amount).toLocaleString('en-NG', {
-            style: 'currency',
-            currency: 'NGN'
-        });
+    // ======================================
+    // LOGIN TOKEN
+    // ======================================
+
+    function getHeaders(includeContentType = false) {
+        const token = sessionStorage.getItem('token');
+
+        const headers = {
+            Authorization: `Bearer ${token}`
+        };
+
+        if (includeContentType) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        return headers;
     }
+
+    // ======================================
+    // GET ALL STUDENTS FROM MYSQL
+    // ======================================
 
     async function fetchStudents() {
-        const response = await fetch(`${API_URL}/students`);
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || 'Unable to retrieve students');
-        }
-
-        setStudents(data.students || []);
-        return data.students || [];
-    }
-
-    async function fetchFeeStructure() {
-        const response = await fetch(`${API_URL}/fee-structure`);
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || 'Unable to retrieve fee structure');
-        }
-
-        setFeeStructure(data.feeStructure || []);
-    }
-
-    async function fetchAccounts() {
-        const response = await fetch(`${API_URL}/fee-accounts`);
-        const data = await response.json();
-
-        if (!response.ok) {
-            throw new Error(data.message || 'Unable to retrieve fee accounts');
-        }
-
-        setAccounts(data.accounts || []);
-    }
-
-    async function loadData() {
-        setLoading(true);
-
         try {
-            await Promise.all([
-                fetchStudents(),
-                fetchFeeStructure(),
-                fetchAccounts()
-            ]);
+            const response = await fetch(`${API_URL}/students`, {
+                headers: getHeaders()
+            });
+
+            const data = await response.json();
+
+            if (!response.ok) {
+                throw new Error(
+                    data.message || 'Unable to retrieve students'
+                );
+            }
+
+            setStudents(data.students || []);
+
         } catch (error) {
             console.error(error.message);
             alert(error.message);
@@ -88,89 +73,43 @@ function Fees() {
     }
 
     useEffect(() => {
-        loadData();
+        fetchStudents();
     }, []);
 
-    const availableFees = feeStructure.filter(
-        fee => fee.studentclass === studentClass
-    );
+    // ======================================
+    // REGISTER OR UPDATE STUDENT
+    // ======================================
 
-    const totalSelected = availableFees
-        .filter(fee => selectedFees.includes(Number(fee.id)))
-        .reduce((total, fee) => total + Number(fee.amount), 0);
-
-    function handleFeeSelection(feeId) {
-        const id = Number(feeId);
-
-        setSelectedFees(current =>
-            current.includes(id)
-                ? current.filter(item => item !== id)
-                : [...current, id]
-        );
-    }
-
-    async function handleCreateAccounts(e) {
+    async function handleSubmit(e) {
         e.preventDefault();
 
-        const cleanName = studentName.trim();
-
-        if (!cleanName || !studentClass) {
-            alert('Please enter the student name and select a class.');
-            return;
-        }
-
-        if (selectedFees.length === 0) {
-            alert('Please select at least one fee.');
+        if (
+            !studentname.trim() ||
+            !studentclass ||
+            !admissionNumber.trim() ||
+            !email.trim()
+        ) {
+            alert('Please complete all student details.');
             return;
         }
 
         setSaving(true);
 
         try {
-            // Check whether this student is already registered.
-            const existingStudent = students.find(student =>
-                student.name.trim().toLowerCase() === cleanName.toLowerCase() &&
-                student.studentclass === studentClass
-            );
+            const url = editId
+                ? `${API_URL}/students/${editId}`
+                : `${API_URL}/students`;
 
-            let studentId;
+            const method = editId ? 'PUT' : 'POST';
 
-            if (existingStudent) {
-                // Use the existing student record.
-                studentId = existingStudent.id;
-            } else {
-                // Register the student if they do not already exist.
-                const registerResponse = await fetch(`${API_URL}/students`, {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        name: cleanName,
-                        studentclass: studentClass
-                    })
-                });
-
-                const registerData = await registerResponse.json();
-
-                if (!registerResponse.ok) {
-                    throw new Error(
-                        registerData.message || 'Unable to register student'
-                    );
-                }
-
-                studentId = registerData.student.id;
-            }
-
-            // Create accounts for the selected fees.
-            const response = await fetch(`${API_URL}/fee-accounts`, {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+            const response = await fetch(url, {
+                method,
+                headers: getHeaders(true),
                 body: JSON.stringify({
-                    studentId: Number(studentId),
-                    feeStructureIds: selectedFees
+                    name: studentname.trim(),
+                    studentclass,
+                    admission_number: admissionNumber.trim(),
+                    email: email.trim()
                 })
             });
 
@@ -178,24 +117,14 @@ function Fees() {
 
             if (!response.ok) {
                 throw new Error(
-                    data.message || 'Unable to create fee accounts'
+                    data.message || 'Unable to save student'
                 );
             }
 
-            alert(
-                `Student: ${cleanName}\n` +
-                `Class: ${studentClass}\n\n` +
-                `${data.message}`
-            );
+            alert(data.message);
 
-            setStudentName('');
-            setStudentClass('');
-            setSelectedFees([]);
-
-            await Promise.all([
-                fetchStudents(),
-                fetchAccounts()
-            ]);
+            handleCancel();
+            await fetchStudents();
 
         } catch (error) {
             console.error(error.message);
@@ -205,424 +134,233 @@ function Fees() {
         }
     }
 
-    async function fetchPaymentHistory(accountId) {
-        try {
-            const response = await fetch(
-                `${API_URL}/fee-accounts/${accountId}/payments`
-            );
+    // ======================================
+    // EDIT STUDENT
+    // ======================================
 
-            const data = await response.json();
+    function handleEdit(student) {
+        setStudentname(student.name);
+        setStudentclass(student.studentclass);
+        setAdmissionNumber(student.admission_number || '');
+        setEmail(student.email || '');
+        setEditId(student.id);
 
-            if (!response.ok) {
-                throw new Error(
-                    data.message || 'Unable to retrieve payment history'
-                );
-            }
-
-            setPayments(data.payments || []);
-            setSelectedAccount(String(accountId));
-
-        } catch (error) {
-            console.error(error.message);
-            alert(error.message);
-        }
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
     }
 
-    async function handlePayment(e) {
-        e.preventDefault();
+    // ======================================
+    // CANCEL EDITING
+    // ======================================
 
-        const account = accounts.find(
-            item => String(item.id) === String(selectedAccount)
+    function handleCancel() {
+        setStudentname('');
+        setStudentclass('');
+        setAdmissionNumber('');
+        setEmail('');
+        setEditId(null);
+    }
+
+    // ======================================
+    // DELETE STUDENT
+    // ======================================
+
+    async function handleDelete(id) {
+        const confirmDelete = window.confirm(
+            'Are you sure you want to delete this student? This action may affect linked school records.'
         );
 
-        if (!account) {
-            alert('Please select a fee to pay.');
-            return;
-        }
-
-        const payment = Number(amountPaid);
-        const balance = Number(account.balance);
-
-        if (
-            amountPaid === '' ||
-            !Number.isFinite(payment) ||
-            payment <= 0
-        ) {
-            alert('Please enter a valid payment amount.');
-            return;
-        }
-
-        if (payment > balance) {
-            alert('Payment cannot be greater than the outstanding balance.');
-            return;
-        }
-
-        setSaving(true);
+        if (!confirmDelete) return;
 
         try {
             const response = await fetch(
-                `${API_URL}/fee-accounts/${selectedAccount}/payments`,
+                `${API_URL}/students/${id}`,
                 {
-                    method: 'POST',
-                    headers: {
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify({
-                        amountPaid: payment
-                    })
+                    method: 'DELETE',
+                    headers: getHeaders()
                 }
             );
 
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || 'Unable to record payment');
+                throw new Error(
+                    data.message || 'Unable to delete student'
+                );
             }
 
-            alert('Payment recorded successfully!');
+            alert(data.message);
 
-            setAmountPaid('');
+            if (Number(editId) === Number(id)) {
+                handleCancel();
+            }
 
-            await fetchAccounts();
-            await fetchPaymentHistory(selectedAccount);
+            await fetchStudents();
 
         } catch (error) {
             console.error(error.message);
             alert(error.message);
-        } finally {
-            setSaving(false);
         }
     }
 
-    const filteredAccounts = accounts.filter(account =>
-        `${account.studentname} ${account.studentclass} ${account.feedescription}`
+    // ======================================
+    // SEARCH STUDENTS
+    // ======================================
+
+    const filteredStudents = students.filter(student =>
+        `${student.name} ${student.studentclass} ${student.admission_number || ''} ${student.email || ''}`
             .toLowerCase()
             .includes(search.toLowerCase())
     );
 
-    const totalDue = accounts.reduce(
-        (total, account) => total + Number(account.amount_due),
-        0
-    );
-
-    const totalPaid = accounts.reduce(
-        (total, account) => total + Number(account.amount_paid),
-        0
-    );
-
-    const totalBalance = totalDue - totalPaid;
+    // ======================================
+    // PAGE DISPLAY
+    // ======================================
 
     return (
-        <section className="cat7">
+        <section className="cat2">
 
-            <h2>School Fees Management</h2>
+            <h2>Student Registration</h2>
+
+            <form onSubmit={handleSubmit}>
+
+                <label>Student Name</label>
+
+                <input
+                    type="text"
+                    placeholder="Enter student's full name"
+                    value={studentname}
+                    onChange={e => setStudentname(e.target.value)}
+                    required
+                />
+
+                <label>Student Class</label>
+
+                <select
+                    value={studentclass}
+                    onChange={e => setStudentclass(e.target.value)}
+                    required
+                >
+                    <option value="">Select Class</option>
+
+                    {SCHOOL_CLASSES.map(schoolClass => (
+                        <option
+                            key={schoolClass}
+                            value={schoolClass}
+                        >
+                            {schoolClass}
+                        </option>
+                    ))}
+                </select>
+
+                <label>Admission Number</label>
+
+                <input
+                    type="text"
+                    placeholder="Enter admission number"
+                    value={admissionNumber}
+                    onChange={e => setAdmissionNumber(e.target.value)}
+                    required
+                />
+
+                <label>Student Email Address</label>
+
+                <input
+                    type="email"
+                    placeholder="Enter student's email address"
+                    value={email}
+                    onChange={e => setEmail(e.target.value)}
+                    required
+                />
+
+                <button type="submit" disabled={saving}>
+                    {saving
+                        ? 'Saving...'
+                        : editId
+                            ? 'Update Student'
+                            : 'Register Student'}
+                </button>
+
+                {editId && (
+                    <button
+                        type="button"
+                        onClick={handleCancel}
+                        disabled={saving}
+                    >
+                        Cancel
+                    </button>
+                )}
+
+            </form>
+
+            <h2>Registered Students</h2>
+
+            <input
+                type="text"
+                placeholder="Search by name, class, admission number or email"
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+            />
 
             {loading ? (
-                <p>Loading school fee information...</p>
+                <p>Loading students...</p>
+            ) : filteredStudents.length === 0 ? (
+                <p>No students found.</p>
             ) : (
-                <>
+                <div className="catstudent">
 
-                    <div className="catpayment">
-                        <h3>Payment Overview</h3>
-
-                        <p>
-                            <strong>Total Fees:</strong>{' '}
-                            {formatMoney(totalDue)}
-                        </p>
-
-                        <p>
-                            <strong>Total Paid:</strong>{' '}
-                            {formatMoney(totalPaid)}
-                        </p>
-
-                        <p>
-                            <strong>Outstanding Balance:</strong>{' '}
-                            {formatMoney(totalBalance)}
-                        </p>
-                    </div>
-
-
-                    {/* STUDENT NAME AND CLASS */}
-
-                    <form
-                        className="catpayment"
-                        onSubmit={handleCreateAccounts}
-                    >
-
-                        <h3>Student Registration and Fee Selection</h3>
-
-                        <label>
-                            Student Name
-                        </label>
-
-                        <input
-                            type="text"
-                            placeholder="Enter student's full name"
-                            value={studentName}
-                            onChange={e => {
-                                setStudentName(e.target.value);
-                                setSelectedFees([]);
-                            }}
-                            required
-                        />
-
-                        <label>
-                            Select Class
-                        </label>
-
-                        <select
-                            value={studentClass}
-                            onChange={e => {
-                                setStudentClass(e.target.value);
-                                setSelectedFees([]);
-                            }}
-                            required
+                    {filteredStudents.map(student => (
+                        <div
+                            className="catstudent1"
+                            key={student.id}
                         >
-                            <option value="">Select Class</option>
 
-                            {SCHOOL_CLASSES.map(schoolClass => (
-                                <option
-                                    key={schoolClass}
-                                    value={schoolClass}
-                                >
-                                    {schoolClass}
-                                </option>
-                            ))}
-                        </select>
+                            <h3>{student.name}</h3>
 
+                            <p>
+                                <strong>Student ID:</strong>{' '}
+                                {student.id}
+                            </p>
 
-                        {studentClass && (
-                            <>
-                                <h4>Available Fees for {studentClass}</h4>
+                            <p>
+                                <strong>Class:</strong>{' '}
+                                {student.studentclass}
+                            </p>
 
-                                {availableFees.length === 0 ? (
-                                    <p>
-                                        No approved fees found for this class.
-                                    </p>
-                                ) : (
-                                    availableFees.map(fee => {
-                                        const existingStudent = students.find(
-                                            student =>
-                                                student.name.trim().toLowerCase() ===
-                                                    studentName.trim().toLowerCase() &&
-                                                student.studentclass === studentClass
-                                        );
+                            <p>
+                                <strong>Admission Number:</strong>{' '}
+                                {student.admission_number || 'Not provided'}
+                            </p>
 
-                                        const alreadyExists = existingStudent &&
-                                            accounts.some(account =>
-                                                Number(account.student_id) ===
-                                                    Number(existingStudent.id) &&
-                                                Number(account.fee_structure_id) ===
-                                                    Number(fee.id)
-                                            );
+                            <p>
+                                <strong>Email:</strong>{' '}
+                                {student.email || 'Not provided'}
+                            </p>
 
-                                        return (
-                                            <div key={fee.id}>
-                                                <label>
-                                                    <input
-                                                        type="checkbox"
-                                                        checked={selectedFees.includes(
-                                                            Number(fee.id)
-                                                        )}
-                                                        disabled={alreadyExists}
-                                                        onChange={() =>
-                                                            handleFeeSelection(fee.id)
-                                                        }
-                                                    />
+                            <button
+                                type="button"
+                                onClick={() => handleEdit(student)}
+                            >
+                                Edit
+                            </button>
 
-                                                    {fee.feedescription} -{' '}
-                                                    {formatMoney(fee.amount)}
-
-                                                    {alreadyExists && (
-                                                        <span>
-                                                            {' '}(Already added)
-                                                        </span>
-                                                    )}
-                                                </label>
-                                            </div>
-                                        );
-                                    })
-                                )}
-
-                                <h3>
-                                    Total Selected: {formatMoney(totalSelected)}
-                                </h3>
-
-                                <button
-                                    type="submit"
-                                    disabled={
-                                        saving ||
-                                        !studentName.trim() ||
-                                        selectedFees.length === 0
-                                    }
-                                >
-                                    {saving ? 'Saving...' : 'Continue and Add Fees'}
-                                </button>
-                            </>
-                        )}
-
-                    </form>
-
-
-                    {/* RECORD PAYMENT */}
-
-                    <form
-                        className="catpayment"
-                        onSubmit={handlePayment}
-                    >
-
-                        <h3>Record a Payment</h3>
-
-                        <select
-                            value={selectedAccount}
-                            onChange={e => {
-                                setSelectedAccount(e.target.value);
-                                setAmountPaid('');
-                                setPayments([]);
-                            }}
-                            required
-                        >
-                            <option value="">Select Fee to Pay</option>
-
-                            {accounts
-                                .filter(account => Number(account.balance) > 0)
-                                .map(account => (
-                                    <option
-                                        key={account.id}
-                                        value={account.id}
-                                    >
-                                        {account.studentname} -{' '}
-                                        {account.feedescription} - Balance:{' '}
-                                        {formatMoney(account.balance)}
-                                    </option>
-                                ))
-                            }
-                        </select>
-
-                        <input
-                            type="number"
-                            placeholder="Amount to Pay"
-                            value={amountPaid}
-                            onChange={e => setAmountPaid(e.target.value)}
-                            min="0.01"
-                            step="0.01"
-                            required
-                        />
-
-                        <button
-                            type="submit"
-                            disabled={saving || !selectedAccount}
-                        >
-                            {saving ? 'Processing...' : 'Record Payment'}
-                        </button>
-
-                    </form>
-
-
-                    {/* STUDENT FEE ACCOUNTS */}
-
-                    <h3>Student Fee Accounts</h3>
-
-                    <input
-                        type="text"
-                        placeholder="Search by student, class or fee"
-                        value={search}
-                        onChange={e => setSearch(e.target.value)}
-                    />
-
-                    {filteredAccounts.length === 0 ? (
-                        <p>No fee accounts found.</p>
-                    ) : (
-                        filteredAccounts.map(account => {
-                            const balance = Number(account.balance);
-
-                            const status =
-                                balance <= 0
-                                    ? 'Paid'
-                                    : Number(account.amount_paid) > 0
-                                        ? 'Part Payment'
-                                        : 'Unpaid';
-
-                            return (
-                                <div
-                                    className="catpayment"
-                                    key={account.id}
-                                >
-
-                                    <h4>{account.studentname}</h4>
-
-                                    <p>
-                                        <strong>Class:</strong>{' '}
-                                        {account.studentclass}
-                                    </p>
-
-                                    <p>
-                                        <strong>Fee:</strong>{' '}
-                                        {account.feedescription}
-                                    </p>
-
-                                    <p>
-                                        <strong>Amount Due:</strong>{' '}
-                                        {formatMoney(account.amount_due)}
-                                    </p>
-
-                                    <p>
-                                        <strong>Amount Paid:</strong>{' '}
-                                        {formatMoney(account.amount_paid)}
-                                    </p>
-
-                                    <p>
-                                        <strong>Balance:</strong>{' '}
-                                        {formatMoney(balance)}
-                                    </p>
-
-                                    <p>
-                                        <strong>Status:</strong> {status}
-                                    </p>
-
-                                    <button
-                                        type="button"
-                                        onClick={() =>
-                                            fetchPaymentHistory(account.id)
-                                        }
-                                    >
-                                        View Payment History
-                                    </button>
-
-                                </div>
-                            );
-                        })
-                    )}
-
-
-                    {/* PAYMENT HISTORY */}
-
-                    {selectedAccount && (
-                        <div className="catpayment">
-
-                            <h3>Payment History</h3>
-
-                            {payments.length === 0 ? (
-                                <p>No payments recorded for this fee yet.</p>
-                            ) : (
-                                payments.map(payment => (
-                                    <p key={payment.id}>
-                                        {formatMoney(payment.amount_paid)} -{' '}
-                                        {new Date(
-                                            payment.payment_date
-                                        ).toLocaleString()}
-                                    </p>
-                                ))
-                            )}
+                            <button
+                                type="button"
+                                onClick={() => handleDelete(student.id)}
+                            >
+                                Delete
+                            </button>
 
                         </div>
-                    )}
+                    ))}
 
-                </>
+                </div>
             )}
 
         </section>
     );
 }
 
-export default Fees;
+export default Students;

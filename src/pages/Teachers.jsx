@@ -6,6 +6,7 @@ function Teachers() {
     const API_URL = 'http://localhost:5000/api/teachers';
 
     const [teachername, setTeachername] = useState('');
+    const [staffId, setStaffId] = useState('');
     const [subject, setSubject] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
@@ -15,12 +16,30 @@ function Teachers() {
     const [editId, setEditId] = useState(null);
     const [search, setSearch] = useState('');
 
+    // LOGIN TOKEN
+    function getHeaders(includeContentType = false) {
+        const token = sessionStorage.getItem('token');
+
+        const headers = {
+            Authorization: `Bearer ${token}`
+        };
+
+        if (includeContentType) {
+            headers['Content-Type'] = 'application/json';
+        }
+
+        return headers;
+    }
+
     // GET: Retrieve teachers from MySQL
     useEffect(() => {
 
         async function fetchTeachers() {
             try {
-                const response = await fetch(API_URL);
+                const response = await fetch(API_URL, {
+                    headers: getHeaders()
+                });
+
                 const data = await response.json();
 
                 if (!response.ok) {
@@ -33,7 +52,7 @@ function Teachers() {
 
             } catch (error) {
                 console.error('Error retrieving teachers:', error);
-                alert('Could not load teachers. Check that your backend is running.');
+                alert(error.message);
             }
         }
 
@@ -46,10 +65,11 @@ function Teachers() {
         event.preventDefault();
 
         const teacherData = {
-            name: teachername,
-            subject: subject,
-            email: email,
-            phone: phone
+            name: teachername.trim(),
+            staff_id: staffId.trim(),
+            subject: subject.trim(),
+            email: email.trim().toLowerCase(),
+            phone: phone.trim()
         };
 
         try {
@@ -60,9 +80,7 @@ function Teachers() {
 
             const response = await fetch(url, {
                 method: editId === null ? 'POST' : 'PUT',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
+                headers: getHeaders(true),
                 body: JSON.stringify(teacherData)
             });
 
@@ -87,6 +105,7 @@ function Teachers() {
             }
 
             setTeachername('');
+            setStaffId('');
             setSubject('');
             setEmail('');
             setPhone('');
@@ -99,11 +118,22 @@ function Teachers() {
 
     // Load teacher details into the form
     function handleEdit(teacher) {
-        setTeachername(teacher.name);
-        setSubject(teacher.subject);
-        setEmail(teacher.email);
+        setTeachername(teacher.name || '');
+        setStaffId(teacher.staff_id || '');
+        setSubject(teacher.subject || '');
+        setEmail(teacher.email || '');
         setPhone(teacher.phone || '');
         setEditId(teacher.id);
+    }
+
+    // Cancel editing
+    function handleCancel() {
+        setTeachername('');
+        setStaffId('');
+        setSubject('');
+        setEmail('');
+        setPhone('');
+        setEditId(null);
     }
 
     // DELETE: Remove teacher from MySQL
@@ -115,7 +145,8 @@ function Teachers() {
 
         try {
             const response = await fetch(`${API_URL}/${id}`, {
-                method: 'DELETE'
+                method: 'DELETE',
+                headers: getHeaders()
             });
 
             const data = await response.json();
@@ -139,10 +170,13 @@ function Teachers() {
     // SEARCH: Filter teachers
     const filteredTeachers = teachers.filter((teacher) => {
 
+        const searchText = search.toLowerCase();
+
         return (
-            teacher.name.toLowerCase().includes(search.toLowerCase()) ||
-            teacher.subject.toLowerCase().includes(search.toLowerCase()) ||
-            teacher.email.toLowerCase().includes(search.toLowerCase())
+            (teacher.name || '').toLowerCase().includes(searchText) ||
+            (teacher.staff_id || '').toLowerCase().includes(searchText) ||
+            (teacher.subject || '').toLowerCase().includes(searchText) ||
+            (teacher.email || '').toLowerCase().includes(searchText)
         );
 
     });
@@ -161,6 +195,16 @@ function Teachers() {
                     placeholder="Enter teacher name"
                     value={teachername}
                     onChange={(event) => setTeachername(event.target.value)}
+                    required
+                />
+
+                <label>Staff ID</label>
+
+                <input
+                    type="text"
+                    placeholder="Enter staff ID"
+                    value={staffId}
+                    onChange={(event) => setStaffId(event.target.value)}
                     required
                 />
 
@@ -197,13 +241,19 @@ function Teachers() {
                     {editId === null ? 'Register Teacher' : 'Update Teacher'}
                 </button>
 
+                {editId !== null && (
+                    <button type="button" onClick={handleCancel}>
+                        Cancel Edit
+                    </button>
+                )}
+
             </form>
 
             <h2>Registered Teachers</h2>
 
             <input
                 type="text"
-                placeholder="Search by teacher name, subject or email"
+                placeholder="Search by name, staff ID, subject or email"
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
             />
@@ -214,6 +264,8 @@ function Teachers() {
                     <div className="catteacher1" key={teacher.id}>
 
                         <p>Teacher Name: {teacher.name}</p>
+
+                        <p>Staff ID: {teacher.staff_id || 'Not provided'}</p>
 
                         <p>Subject: {teacher.subject}</p>
 
