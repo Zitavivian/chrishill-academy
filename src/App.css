@@ -1447,3 +1447,4835 @@ button {
         font-size: 22px;
     }
 }
+
+
+/* =====================================================
+   CHRISHILL ACADEMY
+   MODERN STUDENT, TEACHER & STAFF DASHBOARD
+===================================================== */
+
+:root {
+    --school-navy: #142b4a;
+    --school-blue: #2865ad;
+    --school-light-blue: #eaf2fc;
+    --school-background: #f3f6fb;
+    --school-white: #ffffff;
+    --school-text: #26364a;
+    --school-muted: #77869a;
+    --school-border: #e5eaf1;
+    --school-green: #21845b;
+    --school-gold: #c58b27;
+    --school-purple: #7755a8;
+}
+
+/* MAIN DASHBOARD */
+
+.catcontent {
+    background: var(--school-background);
+}
+
+.catdash {
+    display: block !important;
+    width: 100%;
+    max-width: 1500px;
+    margin: 0 auto;
+    padding: 38px 45px;
+    color: var(--school-text);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+/* PAGE HEADING */
+
+.catdashpageheading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+    margin-bottom: 28px;
+}
+
+.catdasheyebrow,
+.catsectioneyebrow {
+    display: block;
+    color: var(--school-blue);
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.8px;
+    margin-bottom: 9px;
+}
+
+.catdashpageheading h1 {
+    color: var(--school-navy);
+    font-size: 30px;
+    font-weight: 800;
+    margin: 0 0 8px;
+}
+
+.catdashpageheading p {
+    color: var(--school-muted);
+    font-size: 14px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+.catdashdate {
+    background: white;
+    border: 1px solid var(--school-border);
+    border-radius: 10px;
+    padding: 13px 19px;
+    min-width: 150px;
+    text-align: center;
+}
+
+.catdashdate span {
+    display: block;
+    color: var(--school-muted);
+    font-size: 10px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    margin-bottom: 6px;
+}
+
+.catdashdate strong {
+    color: var(--school-navy);
+    font-size: 13px;
+}
+
+/* WELCOME BANNER */
+
+.catwelcomebanner {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 205px;
+    padding: 35px 45px;
+    margin-bottom: 38px;
+    border-radius: 16px;
+    color: white;
+    background:
+        radial-gradient(circle at 85% 20%, rgba(255,255,255,0.15), transparent 25%),
+        linear-gradient(115deg, #142b4a 0%, #20548c 65%, #3279bb 100%);
+    box-shadow: 0 10px 30px rgba(20, 43, 74, 0.13);
+}
+
+.catwelcometext {
+    position: relative;
+    z-index: 2;
+}
+
+.catwelcomeeyebrow {
+    display: block;
+    color: #b9d7f8;
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 2px;
+    margin-bottom: 12px;
+}
+
+.catwelcometext h2 {
+    color: white;
+    font-size: 34px;
+    font-weight: 800;
+    margin: 0 0 12px;
+}
+
+.catwelcometext p {
+    color: #e1edfa;
+    font-size: 14px;
+    line-height: 1.7;
+    max-width: 560px;
+    margin: 0;
+}
+
+.catwelcomeemblem {
+    width: 130px;
+    height: 130px;
+    min-width: 130px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border: 2px solid rgba(255,255,255,0.4);
+    border-radius: 50%;
+    background: rgba(255,255,255,0.09);
+    margin-right: 30px;
+}
+
+.catwelcomeemblem span {
+    color: white;
+    font-size: 37px;
+    font-weight: 900;
+    letter-spacing: 2px;
+}
+
+/* DASHBOARD SECTIONS */
+
+.catdashboardsection {
+    margin-bottom: 38px;
+}
+
+.catsectionheading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 19px;
+}
+
+.catsectionheading h2 {
+    color: var(--school-navy);
+    font-size: 22px;
+    font-weight: 800;
+    margin: 0 0 7px;
+}
+
+.catsectionheading p {
+    color: var(--school-muted);
+    font-size: 13px;
+    margin: 0;
+    line-height: 1.6;
+}
+
+/* PROFILE CARD */
+
+.catprofilecard {
+    background: white;
+    border: 1px solid var(--school-border);
+    border-radius: 14px;
+    padding: 27px 30px;
+    box-shadow: 0 4px 16px rgba(28, 49, 75, 0.035);
+}
+
+.catprofileintro {
+    display: flex;
+    align-items: center;
+    gap: 17px;
+}
+
+.catprofileavatar {
+    width: 62px;
+    height: 62px;
+    min-width: 62px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: var(--school-light-blue);
+    color: var(--school-blue);
+    border-radius: 50%;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.catprofileidentity h3 {
+    color: var(--school-navy);
+    font-size: 18px;
+    margin: 0 0 7px;
+    font-weight: 800;
+}
+
+.catprofileidentity span {
+    display: inline-block;
+    color: var(--school-blue);
+    background: var(--school-light-blue);
+    padding: 5px 12px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: bold;
+}
+
+.catprofiledivider {
+    height: 1px;
+    background: var(--school-border);
+    margin: 25px 0;
+}
+
+.catprofilegrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 25px 35px;
+}
+
+.catprofiledetail {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+}
+
+.catprofilelabel {
+    color: var(--school-muted);
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+}
+
+.catprofilevalue {
+    color: var(--school-text);
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
+}
+
+/* SUMMARY CARDS */
+
+.catsummarygrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.catsummarycard {
+    position: relative;
+    overflow: hidden;
+    background: white;
+    border: 1px solid var(--school-border);
+    border-radius: 14px;
+    padding: 24px 25px;
+    min-height: 170px;
+    box-shadow: 0 4px 16px rgba(28, 49, 75, 0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catsummarycard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 23px rgba(28, 49, 75, 0.08);
+}
+
+.catsummarytop {
+    display: flex;
+    justify-content: flex-start;
+    margin-bottom: 15px;
+}
+
+.catsummaryicon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    border-radius: 11px;
+    font-size: 21px;
+    font-weight: bold;
+}
+
+.catsummarylabel {
+    display: block;
+    color: var(--school-muted);
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 8px;
+}
+
+.catsummaryvalue {
+    display: block;
+    color: var(--school-navy);
+    font-size: 30px;
+    font-weight: 800;
+    margin-bottom: 7px;
+}
+
+.catsummarydescription {
+    display: block;
+    color: var(--school-muted);
+    font-size: 12px;
+}
+
+.catbluecard .catsummaryicon {
+    color: #2865ad;
+    background: #eaf2fc;
+}
+
+.catgreencard .catsummaryicon {
+    color: #21845b;
+    background: #e7f5ed;
+}
+
+.catgoldcard .catsummaryicon {
+    color: #b27a1b;
+    background: #fff5df;
+}
+
+.catpurplecard .catsummaryicon {
+    color: #7755a8;
+    background: #f1ebfa;
+}
+
+/* INFORMATION CARDS */
+
+.catinformationcard {
+    background: white;
+    border: 1px solid var(--school-border);
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 4px 16px rgba(28, 49, 75, 0.035);
+}
+
+.catclasslist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
+
+.catclassitem {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 16px;
+    border: 1px solid var(--school-border);
+    border-radius: 10px;
+    background: #fbfcfe;
+}
+
+.catclassicon {
+    width: 42px;
+    height: 42px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--school-light-blue);
+    color: var(--school-blue);
+    border-radius: 10px;
+    font-size: 20px;
+}
+
+.catclassitem strong {
+    display: block;
+    color: var(--school-navy);
+    font-size: 14px;
+    margin-bottom: 5px;
+}
+
+.catclassitem div span {
+    color: var(--school-muted);
+    font-size: 12px;
+}
+
+.catempty {
+    text-align: center;
+    padding: 35px 20px;
+}
+
+.catempty > span {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 55px;
+    height: 55px;
+    border-radius: 50%;
+    background: var(--school-light-blue);
+    color: var(--school-blue);
+    font-size: 25px;
+    margin-bottom: 15px;
+}
+
+.catempty h3 {
+    color: var(--school-navy);
+    font-size: 17px;
+    margin: 0 0 8px;
+}
+
+.catempty p {
+    max-width: 430px;
+    margin: 0 auto;
+    color: var(--school-muted);
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+/* STAFF WELCOME */
+
+.catstaffwelcome {
+    display: flex;
+    align-items: flex-start;
+    gap: 18px;
+}
+
+.catstafficon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    min-width: 48px;
+    background: var(--school-light-blue);
+    color: var(--school-blue);
+    border-radius: 12px;
+    font-size: 23px;
+}
+
+.catstaffwelcome h3 {
+    color: var(--school-navy);
+    font-size: 17px;
+    margin: 2px 0 9px;
+}
+
+.catstaffwelcome p {
+    color: var(--school-muted);
+    font-size: 13px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+/* DASHBOARD FOOTNOTE */
+
+.catdashnote {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    border-top: 1px solid var(--school-border);
+    padding: 22px 10px 5px;
+    margin-top: 15px;
+}
+
+.catdashnote span {
+    color: var(--school-gold);
+    font-size: 17px;
+}
+
+.catdashnote p {
+    color: var(--school-muted);
+    font-size: 12px;
+    text-align: center;
+    margin: 0;
+}
+
+/* LOADING DISPLAY */
+
+.catdashloading {
+    min-height: 400px;
+    display: flex !important;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.catloadingcircle {
+    width: 42px;
+    height: 42px;
+    border: 4px solid #dce8f6;
+    border-top-color: var(--school-blue);
+    border-radius: 50%;
+    animation: catspin 0.8s linear infinite;
+    margin-bottom: 20px;
+}
+
+@keyframes catspin {
+    to {
+        transform: rotate(360deg);
+    }
+}
+
+.catdashloading h2 {
+    color: var(--school-navy);
+    font-size: 20px;
+}
+
+.catdashloading p {
+    color: var(--school-muted);
+    font-size: 13px;
+}
+
+/* ERROR DISPLAY */
+
+.caterrorcard {
+    background: white;
+    border: 1px solid var(--school-border);
+    border-radius: 14px;
+    padding: 45px 25px;
+    text-align: center;
+    max-width: 550px;
+    margin: 45px auto;
+}
+
+.caterroricon {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    width: 45px;
+    height: 45px;
+    background: #fff0ee;
+    color: #bd493c;
+    border-radius: 50%;
+    font-size: 22px;
+    font-weight: bold;
+}
+
+.caterrorcard h2 {
+    color: var(--school-navy);
+    margin: 15px 0 10px;
+}
+
+.caterrorcard p {
+    color: var(--school-muted);
+    font-size: 14px;
+}
+
+.catretrybutton {
+    background: var(--school-navy);
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 22px;
+    margin-top: 12px;
+    cursor: pointer;
+    font-weight: bold;
+}
+
+.catretrybutton:hover {
+    background: var(--school-blue);
+}
+
+/* DASHBOARD RESPONSIVENESS */
+
+@media (max-width: 1100px) {
+    .catdash {
+        padding: 30px 25px;
+    }
+
+    .catwelcomebanner {
+        padding: 30px;
+    }
+}
+
+@media (max-width: 768px) {
+    .catdash {
+        padding: 25px 18px;
+    }
+
+    .catdashpageheading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catdashpageheading h1 {
+        font-size: 25px;
+    }
+
+    .catdashdate {
+        text-align: left;
+    }
+
+    .catwelcomebanner {
+        min-height: 175px;
+        padding: 27px;
+    }
+
+    .catwelcometext h2 {
+        font-size: 27px;
+    }
+
+    .catwelcomeemblem {
+        width: 90px;
+        height: 90px;
+        min-width: 90px;
+        margin-right: 0;
+    }
+
+    .catwelcomeemblem span {
+        font-size: 27px;
+    }
+
+    .catprofilecard {
+        padding: 22px;
+    }
+}
+
+@media (max-width: 600px) {
+    .catdash {
+        padding: 20px 13px;
+    }
+
+    .catdashpageheading h1 {
+        font-size: 23px;
+    }
+
+    .catwelcomebanner {
+        padding: 23px 19px;
+        min-height: 155px;
+        margin-bottom: 28px;
+    }
+
+    .catwelcometext h2 {
+        font-size: 23px;
+    }
+
+    .catwelcometext p {
+        font-size: 12px;
+    }
+
+    .catwelcomeemblem {
+        width: 62px;
+        height: 62px;
+        min-width: 62px;
+    }
+
+    .catwelcomeemblem span {
+        font-size: 20px;
+    }
+
+    .catdashboardsection {
+        margin-bottom: 28px;
+    }
+
+    .catsectionheading h2 {
+        font-size: 19px;
+    }
+
+    .catprofilecard {
+        padding: 19px 16px;
+    }
+
+    .catprofileavatar {
+        width: 52px;
+        height: 52px;
+        min-width: 52px;
+        font-size: 18px;
+    }
+
+    .catprofilegrid {
+        grid-template-columns: 1fr;
+        gap: 19px;
+    }
+
+    .catsummarygrid {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .catsummarycard {
+        min-height: 145px;
+        padding: 20px;
+    }
+
+    .catclasslist {
+        grid-template-columns: 1fr;
+    }
+
+    .catinformationcard {
+        padding: 18px;
+    }
+
+    .catstaffwelcome {
+        gap: 12px;
+    }
+
+    .catdashnote {
+        align-items: flex-start;
+    }
+}
+
+@media (max-width: 360px) {
+    .catwelcomeemblem {
+        display: none;
+    }
+
+    .catdash {
+        padding: 17px 10px;
+    }
+
+    .catprofilevalue {
+        font-size: 13px;
+    }
+}
+
+
+/* =====================================
+   STUDENT ACADEMIC RESULTS
+===================================== */
+
+.catstudentresults {
+    padding: 24px;
+}
+
+.catresultslist {
+    display: grid;
+    gap: 18px;
+}
+
+.catstudentresultitem {
+    padding: 22px;
+    background: #f8faff;
+    border: 1px solid #e3eaf5;
+    border-left: 4px solid var(--school-blue);
+    border-radius: 10px;
+}
+
+.catstudentresultheading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-bottom: 18px;
+    border-bottom: 1px solid #e3eaf5;
+}
+
+.catstudentresultlabel {
+    display: block;
+    margin-bottom: 6px;
+    color: var(--school-muted);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1px;
+}
+
+.catstudentresultheading h3 {
+    margin: 0;
+    color: var(--school-navy);
+    font-size: 19px;
+    font-weight: 700;
+}
+
+.catstudentresulttotal {
+    flex-shrink: 0;
+    padding: 9px 14px;
+    background: #e8f0ff;
+    color: var(--school-blue);
+    border-radius: 8px;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.catstudentresultdetails {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    padding-top: 18px;
+}
+
+.catstudentresultdetails > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.catstudentresultdetails span {
+    color: var(--school-muted);
+    font-size: 12px;
+}
+
+.catstudentresultdetails strong {
+    color: var(--school-navy);
+    font-size: 16px;
+    font-weight: 700;
+}
+
+@media (max-width: 600px) {
+    .catstudentresults {
+        padding: 15px;
+    }
+
+    .catstudentresultitem {
+        padding: 16px;
+    }
+
+    .catstudentresultheading {
+        align-items: flex-start;
+    }
+
+    .catstudentresultheading h3 {
+        font-size: 16px;
+    }
+
+    .catstudentresulttotal {
+        font-size: 14px;
+        padding: 8px 10px;
+    }
+
+    .catstudentresultdetails {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+}
+
+
+/* =====================================
+   STUDENT RESULT GRADES AND PASS/FAIL
+===================================== */
+
+.catstudentresultgrade,
+.catstudentresultremark,
+.catstudentresultstatus {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.catstudentresultgrade strong,
+.catstudentresultremark strong {
+    color: #172554;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.catstudentresultstatus strong {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: fit-content;
+    min-width: 75px;
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.5px;
+}
+
+.catstudentresultstatus .catresultpass {
+    color: #166534;
+    background: #dcfce7;
+    border: 1px solid #86efac;
+}
+
+.catstudentresultstatus .catresultfail {
+    color: #991b1b;
+    background: #fee2e2;
+    border: 1px solid #fca5a5;
+}
+
+@media (max-width: 600px) {
+    .catstudentresultgrade,
+    .catstudentresultremark,
+    .catstudentresultstatus {
+        min-width: 0;
+    }
+
+    .catstudentresultstatus strong {
+        min-width: 65px;
+        padding: 6px 12px;
+    }
+}
+
+
+/* ======================================
+   STUDENT FEE SUMMARY
+====================================== */
+
+.catfeesummarygrid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.catstudentfees,
+.catstudentpayments {
+    margin-top: 25px;
+    padding: 25px;
+}
+
+.catfeeheading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 22px;
+}
+
+.catfeeheading h3 {
+    margin: 0 0 7px;
+    color: #172554;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.catfeeheading p {
+    margin: 0;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.catfeecount {
+    padding: 8px 13px;
+    border-radius: 20px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+/* INDIVIDUAL FEE LIST */
+
+.catfeelist {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.catfeeitem {
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    border-radius: 13px;
+    background: #ffffff;
+}
+
+.catfeeitemheading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.catfeeitemheading span {
+    display: block;
+    margin-bottom: 6px;
+    color: #64748b;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.catfeeitemheading h4 {
+    margin: 0;
+    color: #172554;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.catfeeamountdue {
+    color: #1d4ed8;
+    font-size: 16px;
+    white-space: nowrap;
+}
+
+.catfeedetails {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 15px;
+}
+
+.catfeedetails div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.catfeedetails span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.catfeedetails strong {
+    color: #172554;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.catfeedetails .catfeepaid {
+    color: #15803d;
+}
+
+.catfeedetails .catfeebalance {
+    color: #b45309;
+}
+
+/* FEE PAYMENT PROGRESS */
+
+.catfeeprogress {
+    width: 100%;
+    height: 8px;
+    margin-top: 20px;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #e2e8f0;
+}
+
+.catfeeprogressbar {
+    height: 100%;
+    border-radius: 20px;
+    background: #2563eb;
+    transition: width 0.3s ease;
+}
+
+.catfeeprogresslabel {
+    display: block;
+    margin-top: 7px;
+    color: #64748b;
+    font-size: 11px;
+    font-weight: 700;
+}
+
+/* PAYMENT HISTORY */
+
+.catpaymentlist {
+    display: flex;
+    flex-direction: column;
+}
+
+.catpaymentitem {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 17px 5px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.catpaymentitem:last-child {
+    border-bottom: none;
+}
+
+.catpaymenticon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    width: 43px;
+    height: 43px;
+    border-radius: 12px;
+    background: #ecfdf5;
+    color: #15803d;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.catpaymentinfo {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.catpaymentinfo strong {
+    color: #172554;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.catpaymentinfo span {
+    color: #64748b;
+    font-size: 12px;
+}
+
+.catpaymentamount {
+    color: #15803d;
+    font-size: 14px;
+    white-space: nowrap;
+}
+
+/* RESPONSIVE FEE DISPLAY */
+
+@media (max-width: 900px) {
+    .catfeesummarygrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .catfeesummarygrid {
+        grid-template-columns: 1fr;
+    }
+
+    .catstudentfees,
+    .catstudentpayments {
+        padding: 16px;
+    }
+
+    .catfeeheading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catfeeitem {
+        padding: 15px;
+    }
+
+    .catfeeitemheading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catfeedetails {
+        grid-template-columns: 1fr;
+        gap: 13px;
+    }
+
+    .catfeedetails div {
+        flex-direction: row;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .catpaymentitem {
+        gap: 10px;
+    }
+
+    .catpaymentamount {
+        font-size: 12px;
+    }
+}
+
+
+/* =========================================
+   COLLAPSIBLE DASHBOARD SECTIONS
+========================================= */
+
+.catdashboardaccordion {
+    background: #ffffff;
+    border: 1px solid #e5eaf2;
+    border-radius: 14px;
+    margin: 22px 0;
+    overflow: hidden;
+    box-shadow: 0 4px 16px rgba(15, 35, 75, 0.04);
+}
+
+.catdashboardaccordionsummary {
+    list-style: none;
+    cursor: pointer;
+    padding: 22px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 18px;
+    transition: background 0.2s ease;
+}
+
+.catdashboardaccordionsummary::-webkit-details-marker {
+    display: none;
+}
+
+.catdashboardaccordionsummary:hover {
+    background: #f7f9fd;
+}
+
+.catdashboardaccordionsummary h2 {
+    margin: 5px 0;
+    color: #172b4d;
+    font-size: 19px;
+}
+
+.catdashboardaccordionsummary p {
+    margin: 5px 0 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+.cataccordionarrow {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    background: #edf3ff;
+    color: #2455a4;
+    font-size: 23px;
+    transition: transform 0.2s ease;
+}
+
+.catdashboardaccordion[open] > .catdashboardaccordionsummary
+.cataccordionarrow,
+.catnestedfeeaccordion[open] > summary .cataccordionarrow {
+    transform: rotate(180deg);
+}
+
+.catdashboardaccordioncontent {
+    padding: 0 24px 24px;
+    border-top: 1px solid #edf0f5;
+}
+
+.catdashboardaccordioncontent > .catsummarygrid {
+    margin-top: 20px;
+}
+
+.catdashboardaccordioncontent .catinformationcard {
+    margin-top: 18px;
+}
+
+.catnestedfeeaccordion {
+    border: 1px solid #e5eaf2;
+    border-radius: 10px;
+    margin-top: 16px;
+    overflow: hidden;
+}
+
+.catnestedfeeaccordion > summary {
+    cursor: pointer;
+    list-style: none;
+    padding: 17px 19px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    color: #172b4d;
+    font-weight: 700;
+    background: #f8faff;
+}
+
+.catnestedfeeaccordion > summary::-webkit-details-marker {
+    display: none;
+}
+
+.catnestedaccordioncontent {
+    padding: 18px;
+    border-top: 1px solid #edf0f5;
+}
+
+.catnestedaccordioncontent > p {
+    color: #718096;
+    font-size: 13px;
+    margin: 0 0 15px;
+}
+
+.catnestedaccordioncontent .catfeelist,
+.catnestedaccordioncontent .catpaymentlist {
+    margin-top: 12px;
+}
+
+.catdashboarddropdown {
+    cursor: pointer;
+}
+
+@media (max-width: 600px) {
+    .catdashboardaccordionsummary {
+        padding: 17px;
+        gap: 10px;
+    }
+
+    .catdashboardaccordionsummary h2 {
+        font-size: 16px;
+    }
+
+    .catdashboardaccordionsummary p {
+        font-size: 12px;
+    }
+
+    .catdashboardaccordioncontent {
+        padding: 0 14px 16px;
+    }
+
+    .catnestedfeeaccordion > summary {
+        padding: 14px;
+        font-size: 13px;
+    }
+
+    .catnestedaccordioncontent {
+        padding: 13px;
+    }
+}
+
+/* newdesgin update */
+
+
+/* =====================================================
+   CHRISHILL ACADEMY - PREMIUM DESIGN UPGRADE
+   Preserve existing functionality and responsive styles
+===================================================== */
+
+:root {
+    --school-navy: #142b4a;
+    --school-blue: #2865ad;
+    --school-light-blue: #eaf2fc;
+    --school-background: #f3f6fb;
+    --school-border: #e2e8f0;
+}
+
+/* GENERAL PAGE APPEARANCE */
+
+body {
+    background: #f3f6fb;
+    color: #26364a;
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+.catcontent {
+    background: #f3f6fb;
+}
+
+/* HEADER DESIGN */
+
+.cathead {
+    background-image:
+        linear-gradient(110deg, rgba(12, 31, 57, 0.94), rgba(31, 79, 132, 0.82)),
+        url('/images/navheadback.png');
+    background-size: cover;
+    background-position: center;
+    border-bottom: 4px solid #d4a94d;
+    box-shadow: 0 5px 18px rgba(15, 35, 65, 0.15);
+}
+
+.cathead h2 {
+    color: #ffffff;
+    font-size: clamp(22px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: 1px;
+    text-shadow: 0 3px 12px rgba(0, 0, 0, 0.35);
+}
+
+.cathead img {
+    filter: drop-shadow(0 3px 7px rgba(0, 0, 0, 0.2));
+}
+
+/* NAVIGATION */
+
+.catnav {
+    background: linear-gradient(180deg, #142b4a, #10213a);
+    box-shadow: 4px 0 15px rgba(15, 35, 65, 0.08);
+}
+
+.catnav a {
+    border: 1px solid transparent;
+    border-radius: 9px;
+    transition: all 0.25s ease;
+}
+
+.catnav a:hover {
+    background: #2865ad;
+    color: #ffffff;
+    border-color: rgba(255, 255, 255, 0.18);
+    transform: translateX(3px);
+}
+
+.catnav-toggle {
+    border-radius: 9px;
+    background: #d4a94d;
+    color: #142b4a;
+}
+
+/* MAIN DASHBOARD BACKGROUND */
+
+.catdash {
+    color: #26364a;
+}
+
+/* DASHBOARD PAGE HEADINGS */
+
+.catdashpageheading h1 {
+    letter-spacing: -0.6px;
+}
+
+.catsectionheading h2 {
+    letter-spacing: -0.3px;
+}
+
+/* WELCOME BANNER */
+
+.catwelcomebanner {
+    background:
+        radial-gradient(circle at 90% 15%, rgba(255,255,255,0.18), transparent 28%),
+        linear-gradient(120deg, #102440, #20548c 65%, #347fc1);
+    border: 1px solid rgba(255,255,255,0.12);
+    box-shadow: 0 12px 30px rgba(20, 43, 74, 0.16);
+}
+
+.catwelcomeemblem {
+    box-shadow: inset 0 0 20px rgba(255,255,255,0.08);
+}
+
+/* DASHBOARD CARDS */
+
+.catsummarycard,
+.catprofilecard,
+.catinformationcard,
+.caterrorcard {
+    border: 1px solid #e3eaf3;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(20, 43, 74, 0.045);
+}
+
+.catsummarycard {
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.catsummarycard:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 28px rgba(20, 43, 74, 0.10);
+}
+
+.catsummaryicon {
+    border-radius: 12px;
+}
+
+/* PROFILE AVATAR */
+
+.catprofileavatar {
+    background: linear-gradient(135deg, #eaf2fc, #d5e6fb);
+    border: 2px solid #ffffff;
+    box-shadow: 0 3px 10px rgba(40, 101, 173, 0.12);
+}
+
+/* COLLAPSIBLE SECTIONS */
+
+.catdashboardaccordion {
+    border: 1px solid #e0e8f2;
+    border-radius: 15px;
+    box-shadow: 0 5px 18px rgba(20, 43, 74, 0.045);
+    transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+
+.catdashboardaccordion:hover {
+    border-color: #c7d8ee;
+    box-shadow: 0 8px 22px rgba(20, 43, 74, 0.075);
+}
+
+.catdashboardaccordionsummary {
+    min-height: 85px;
+}
+
+.catdashboardaccordion[open] > .catdashboardaccordionsummary {
+    background: #f3f7fd;
+}
+
+.cataccordionarrow {
+    background: linear-gradient(135deg, #eaf2fc, #dceafd);
+    color: #20548c;
+}
+
+.catnestedfeeaccordion {
+    border-color: #dce5f0;
+    border-radius: 12px;
+}
+
+.catnestedfeeaccordion > summary {
+    transition: background 0.2s ease;
+}
+
+.catnestedfeeaccordion > summary:hover {
+    background: #edf4fc;
+}
+
+/* RESULTS CARDS */
+
+.catstudentresultitem {
+    border-radius: 13px;
+    background: linear-gradient(135deg, #ffffff, #f7faff);
+    box-shadow: 0 3px 12px rgba(20, 43, 74, 0.035);
+    transition: transform 0.2s ease;
+}
+
+.catstudentresultitem:hover {
+    transform: translateY(-2px);
+}
+
+.catstudentresulttotal {
+    border-radius: 9px;
+}
+
+/* FEES */
+
+.catfeeitem {
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(20, 43, 74, 0.035);
+    transition: box-shadow 0.2s ease;
+}
+
+.catfeeitem:hover {
+    box-shadow: 0 7px 18px rgba(20, 43, 74, 0.08);
+}
+
+.catfeeprogress {
+    height: 9px;
+    background: #e8edf5;
+}
+
+.catfeeprogressbar {
+    background: linear-gradient(90deg, #2865ad, #48a0df);
+}
+
+/* FORMS AND INPUTS */
+
+input,
+select,
+textarea {
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: none;
+    border-color: #2865ad;
+    box-shadow: 0 0 0 3px rgba(40, 101, 173, 0.12);
+}
+
+/* BUTTONS */
+
+button {
+    border-radius: 8px;
+    transition: background 0.2s ease, transform 0.2s ease;
+}
+
+button:hover:not(:disabled) {
+    filter: brightness(1.06);
+}
+
+button:active:not(:disabled) {
+    transform: scale(0.98);
+}
+
+/* TABLES */
+
+table {
+    border-collapse: collapse;
+}
+
+th {
+    letter-spacing: 0.3px;
+}
+
+td,
+th {
+    padding: 13px;
+}
+
+tbody tr {
+    transition: background 0.2s ease;
+}
+
+tbody tr:hover {
+    background-color: #f0f5fc;
+}
+
+/* ADMIN HOME DASHBOARD */
+
+.cat1 .catdash {
+    display: grid !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+    max-width: 1050px;
+    padding: 25px 0;
+}
+
+.cat1 .catdash1 {
+    background: linear-gradient(135deg, #18385f, #2865ad) !important;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 14px;
+    padding: 25px;
+    box-shadow: 0 6px 17px rgba(20, 43, 74, 0.10);
+    transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+
+.cat1 .catdash1:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 24px rgba(20, 43, 74, 0.15);
+}
+
+.cat1 .catdash1 h3 {
+    color: #ffffff;
+    font-size: 18px;
+}
+
+.cat1 .catdash1 p {
+    color: #e5effb;
+    line-height: 1.6;
+}
+
+.cat1 .catdash1 a {
+    display: inline-block;
+    padding: 10px 16px;
+    background: #ffffff;
+    color: #18385f;
+    border-radius: 7px;
+    font-size: 13px;
+    transition: all 0.2s ease;
+}
+
+.cat1 .catdash1 a:hover {
+    background: #d4a94d;
+    color: #142b4a;
+}
+
+/* HOME PAGE */
+
+.cat1 {
+    background: #ffffff;
+    border: 1px solid #e4eaf2;
+    border-radius: 16px;
+    box-shadow: 0 6px 22px rgba(20, 43, 74, 0.05);
+}
+
+.cat1 > h2 {
+    color: #142b4a;
+    font-weight: 800;
+}
+
+/* FOOTER */
+
+.catfoot {
+    background: linear-gradient(100deg, #102440, #1c4777);
+    color: #ffffff;
+    border-top: 3px solid #d4a94d;
+    padding: 23px 15px;
+}
+
+/* GENERAL HOVER POLISH */
+
+.catclassitem,
+.catstudent1,
+.catteacher1,
+.catclass1,
+.catresult1 {
+    border-radius: 11px;
+    border-color: #e1e8f1;
+    box-shadow: 0 3px 12px rgba(20, 43, 74, 0.04);
+}
+
+/* MOBILE FINISHING */
+
+@media (max-width: 768px) {
+    .cathead {
+        border-bottom-width: 3px;
+    }
+
+    .catwelcomebanner {
+        border-radius: 13px;
+    }
+
+    .catdashboardaccordion {
+        border-radius: 12px;
+    }
+}
+
+@media (max-width: 600px) {
+    .cat1 .catdash {
+        grid-template-columns: 1fr;
+        gap: 14px;
+    }
+
+    .cat1 .catdash1 {
+        padding: 20px;
+    }
+
+    .catdashboardaccordionsummary {
+        min-height: 72px;
+    }
+
+    .catwelcomeemblem {
+        display: none;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        scroll-behavior: auto !important;
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+    }
+}
+
+/* admin new */
+
+/* =========================================
+   ADMIN DASHBOARD - MODERN PROFESSIONAL DESIGN
+========================================= */
+
+.catadminhome {
+    background: #f7f9fc;
+    padding: 30px;
+    border-radius: 16px;
+}
+
+.catadminwelcome {
+    background: #ffffff;
+    padding: 30px;
+    border-left: 5px solid #2865ad;
+    border-radius: 12px;
+    margin-bottom: 35px;
+    box-shadow: 0 4px 15px rgba(20, 43, 74, 0.06);
+}
+
+.catadminwelcomeeyebrow {
+    color: #2865ad !important;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 2px;
+    margin-bottom: 10px;
+}
+
+.catadminwelcome h2 {
+    color: #142b4a !important;
+    font-size: 27px;
+    margin: 0 0 12px;
+}
+
+.catadminwelcome > p:last-child {
+    color: #526176 !important;
+    font-size: 15px;
+    line-height: 1.8;
+    margin: 0;
+}
+
+.catadminsectionheading {
+    margin-bottom: 22px;
+}
+
+.catadminsectionheading h2 {
+    color: #142b4a !important;
+    font-size: 22px;
+    margin-bottom: 8px;
+}
+
+.catadminsectionheading p {
+    color: #64748b !important;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.catadmindashboardgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.catadmincard {
+    background: #ffffff;
+    border: 1px solid #e4eaf2;
+    border-radius: 13px;
+    padding: 25px;
+    min-height: 220px;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    box-shadow: 0 4px 14px rgba(20, 43, 74, 0.045);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catadmincard:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 10px 25px rgba(20, 43, 74, 0.09);
+}
+
+.catadmincardicon {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf2fc;
+    border-radius: 12px;
+    font-size: 23px;
+    margin-bottom: 16px;
+}
+
+.catadmincard h3 {
+    color: #142b4a !important;
+    font-size: 19px;
+    margin: 0 0 10px;
+}
+
+.catadmincard p {
+    color: #526176 !important;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0 0 20px;
+    flex-grow: 1;
+}
+
+.catadmincardlink {
+    display: inline-block;
+    background: #2865ad;
+    color: #ffffff !important;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 700;
+    padding: 11px 17px;
+    border-radius: 7px;
+    transition: background 0.2s ease;
+}
+
+.catadmincardlink:hover {
+    background: #142b4a;
+}
+
+/* ADMIN DASHBOARD RESPONSIVENESS */
+@media (max-width: 700px) {
+    .catadminhome {
+        padding: 16px;
+    }
+
+    .catadminwelcome {
+        padding: 22px;
+    }
+
+    .catadminwelcome h2 {
+        font-size: 22px;
+    }
+
+    .catadmindashboardgrid {
+        grid-template-columns: 1fr;
+        gap: 15px;
+    }
+
+    .catadmincard {
+        min-height: 190px;
+        padding: 21px;
+    }
+}
+
+/* classesnew */
+
+
+/* =========================================
+   MODERN SCHOOL MANAGEMENT PAGES
+========================================= */
+
+.catmodernpage {
+    width: 100%;
+    padding: 25px;
+    background: #f4f7fb;
+    border-radius: 16px;
+    box-sizing: border-box;
+    color: #26364a;
+}
+
+.catmodernheader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    padding: 30px;
+    margin-bottom: 22px;
+    background: linear-gradient(115deg, #142b4a, #2865ad);
+    border-radius: 16px;
+    color: white;
+}
+
+.catmoderneyebrow {
+    display: block;
+    color: #d4a94d;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.7px;
+    margin-bottom: 9px;
+}
+
+.catmodernheader h2 {
+    color: #ffffff !important;
+    font-size: 27px;
+    margin: 0 0 10px;
+}
+
+.catmodernheader p {
+    color: #e5effb !important;
+    font-size: 14px;
+    line-height: 1.7;
+    margin: 0;
+}
+
+.catmodernheadericon {
+    width: 68px;
+    height: 68px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: rgba(255,255,255,0.14);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 16px;
+    font-size: 32px;
+    flex-shrink: 0;
+}
+
+.catmodernstats {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+    margin-bottom: 23px;
+}
+
+.catmodernstatcard {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 20px;
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 13px;
+    box-shadow: 0 4px 13px rgba(20,43,74,0.04);
+}
+
+.catmodernstaticon {
+    width: 45px;
+    height: 45px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #eaf2fc;
+    border-radius: 11px;
+    font-size: 21px;
+}
+
+.catmodernstatcard small {
+    display: block;
+    color: #718096;
+    font-size: 12px;
+    margin-bottom: 5px;
+}
+
+.catmodernstatcard h3 {
+    color: #142b4a;
+    font-size: 23px;
+    margin: 0;
+}
+
+.catmodernpanel {
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 15px;
+    padding: 25px;
+    margin-bottom: 23px;
+    box-shadow: 0 4px 15px rgba(20,43,74,0.04);
+}
+
+.catmodernpanelheading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 23px;
+}
+
+.catmodernpanelheading h3 {
+    color: #142b4a;
+    font-size: 20px;
+    margin: 0 0 7px;
+}
+
+.catmodernpanelheading p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+    margin: 0;
+}
+
+.catmodernformgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.catmodernfield {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.catmodernfield label {
+    color: #26364a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.catmodernfield input,
+.catmodernfield select {
+    width: 100%;
+    min-height: 46px;
+    padding: 11px 13px;
+    background: #ffffff;
+    color: #26364a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 14px;
+}
+
+.catmodernfield small {
+    color: #718096;
+    font-size: 11px;
+}
+
+.catmodernfield input:focus,
+.catmodernfield select:focus,
+.catmodernsearch input:focus {
+    outline: none;
+    border-color: #2865ad;
+    box-shadow: 0 0 0 3px rgba(40,101,173,0.12);
+}
+
+.catmodernformactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 11px;
+    margin-top: 25px;
+}
+
+.catmodernprimarybutton,
+.catmoderncancelbutton,
+.catmodernoutlinebutton {
+    padding: 12px 19px;
+    border: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.catmodernprimarybutton {
+    background: #2865ad;
+    color: #ffffff;
+}
+
+.catmodernprimarybutton:hover {
+    background: #142b4a;
+}
+
+.catmodernprimarybutton:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.catmoderncancelbutton {
+    background: #edf0f5;
+    color: #526176;
+}
+
+.catmodernoutlinebutton {
+    background: #eaf2fc;
+    color: #20548c;
+    border: 1px solid #d7e5f7;
+}
+
+.catmodernnotice {
+    margin-top: 18px;
+    padding: 13px;
+    background: #fff8e8;
+    border: 1px solid #f0dcae;
+    border-radius: 8px;
+    color: #805b16;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+.catmodernsearch {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    max-width: 550px;
+    padding: 0 14px;
+    margin-bottom: 23px;
+    background: #f8faff;
+    border: 1px solid #dce5f0;
+    border-radius: 9px;
+}
+
+.catmodernsearch input {
+    width: 100%;
+    min-height: 45px;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #26364a;
+    font-size: 13px;
+    box-shadow: none;
+}
+
+.catmodernclassgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.catmodernclasscard {
+    padding: 21px;
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 12px;
+    box-shadow: 0 3px 12px rgba(20,43,74,0.035);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catmodernclasscard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 20px rgba(20,43,74,0.08);
+}
+
+.catmodernclasscardtop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 17px;
+}
+
+.catmodernclassicon {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #eaf2fc;
+    border-radius: 10px;
+    font-size: 21px;
+}
+
+.catmodernclassbadge {
+    padding: 6px 10px;
+    background: #e9f7ef;
+    color: #237345;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.catmodernclasscard h3 {
+    color: #142b4a;
+    font-size: 19px;
+    margin: 0 0 17px;
+}
+
+.catmodernteacherinfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px;
+    background: #f7f9fc;
+    border-radius: 9px;
+}
+
+.catmodernteacherinfo > span {
+    font-size: 22px;
+}
+
+.catmodernteacherinfo small {
+    display: block;
+    color: #718096;
+    font-size: 11px;
+    margin-bottom: 4px;
+}
+
+.catmodernteacherinfo strong {
+    color: #26364a;
+    font-size: 13px;
+}
+
+.catmodernclassactions {
+    display: flex;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+.catmoderneditbutton,
+.catmoderndeletebutton {
+    padding: 9px 14px;
+    border: none;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.catmoderneditbutton {
+    background: #eaf2fc;
+    color: #20548c;
+}
+
+.catmoderndeletebutton {
+    background: #fff0f0;
+    color: #c03939;
+}
+
+.catmodernempty {
+    text-align: center;
+    padding: 45px 15px;
+    background: #f8faff;
+    border: 1px dashed #cbd5e1;
+    border-radius: 12px;
+}
+
+.catmodernempty > span {
+    font-size: 35px;
+}
+
+.catmodernempty h3 {
+    color: #142b4a;
+    margin: 12px 0 7px;
+}
+
+.catmodernempty p {
+    color: #718096;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+/* RESPONSIVE DESIGN */
+@media (max-width: 700px) {
+    .catmodernpage {
+        padding: 13px;
+    }
+
+    .catmodernheader {
+        padding: 22px;
+    }
+
+    .catmodernheader h2 {
+        font-size: 22px;
+    }
+
+    .catmodernheadericon {
+        width: 48px;
+        height: 48px;
+        font-size: 23px;
+    }
+
+    .catmodernstats {
+        grid-template-columns: 1fr;
+        gap: 11px;
+    }
+
+    .catmodernpanel {
+        padding: 17px;
+    }
+
+    .catmodernformgrid,
+    .catmodernclassgrid {
+        grid-template-columns: 1fr;
+    }
+
+    .catmodernpanelheading {
+        align-items: flex-start;
+    }
+
+    .catmodernpanelheading h3 {
+        font-size: 17px;
+    }
+}
+
+@media (max-width: 420px) {
+    .catmodernheadericon {
+        display: none;
+    }
+
+    .catmodernclassactions {
+        flex-direction: column;
+    }
+
+    .catmoderneditbutton,
+    .catmoderndeletebutton {
+        width: 100%;
+    }
+}
+
+/* resultnew */
+
+
+/* =========================================
+   RESULTS PAGE DESIGN
+========================================= */
+
+.catresultentryaccordion {
+    border: 1px solid #e0e8f2;
+    border-radius: 11px;
+    overflow: hidden;
+}
+
+.catresultentryaccordion > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 16px 19px;
+    background: #f3f7fd;
+    color: #20548c;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    list-style: none;
+}
+
+.catresultentryaccordion > summary::-webkit-details-marker {
+    display: none;
+}
+
+.catresultentryarrow {
+    font-size: 21px;
+    transition: transform 0.2s ease;
+}
+
+.catresultentryaccordion[open] .catresultentryarrow {
+    transform: rotate(180deg);
+}
+
+.catresultentryform {
+    padding: 22px;
+}
+
+.catmoderngradepreview {
+    margin-top: 25px;
+    padding: 22px;
+    background: #f4f8fe;
+    border: 1px solid #dce8f7;
+    border-radius: 12px;
+}
+
+.catgradepreviewheading {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.catgradepreviewheading > span {
+    font-size: 25px;
+}
+
+.catgradepreviewheading h3 {
+    color: #142b4a;
+    font-size: 16px;
+    margin: 0 0 5px;
+}
+
+.catgradepreviewheading p {
+    color: #718096;
+    font-size: 12px;
+    margin: 0;
+}
+
+.catgradepreviewgrid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.catgradepreviewgrid > div {
+    padding: 15px;
+    background: #ffffff;
+    border: 1px solid #e4eaf2;
+    border-radius: 9px;
+}
+
+.catgradepreviewgrid small,
+.catmodernresultscore small,
+.catmodernresultgrade small {
+    display: block;
+    color: #718096;
+    font-size: 11px;
+    margin-bottom: 7px;
+}
+
+.catgradepreviewgrid strong {
+    display: block;
+    color: #142b4a;
+    font-size: 18px;
+}
+
+.catresultpass {
+    color: #18834b !important;
+}
+
+.catresultfail {
+    color: #c03939 !important;
+}
+
+.catmodernresultgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.catmodernresultcard {
+    padding: 21px;
+    background: #ffffff;
+    border: 1px solid #e3eaf3;
+    border-radius: 13px;
+    box-shadow: 0 4px 13px rgba(20,43,74,0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catmodernresultcard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 9px 20px rgba(20,43,74,0.08);
+}
+
+.catmodernresulttop {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.catmodernresulttop h3 {
+    color: #142b4a;
+    font-size: 17px;
+    margin: 0 0 6px;
+}
+
+.catmodernresulttop p {
+    color: #718096;
+    font-size: 12px;
+    margin: 0;
+}
+
+.catmodernstatus {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    background: #e9f7ef;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.catmodernresulttop .catresultfail {
+    background: #fff0f0;
+}
+
+.catmodernresultscore {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 9px;
+    margin-bottom: 12px;
+}
+
+.catmodernresultscore > div {
+    padding: 13px 10px;
+    background: #f6f8fc;
+    border-radius: 9px;
+}
+
+.catmodernresultscore strong {
+    color: #142b4a;
+    font-size: 16px;
+}
+
+.catmodernresultgrade {
+    display: flex;
+    gap: 12px;
+    padding: 14px;
+    background: #eef4fc;
+    border-radius: 9px;
+}
+
+.catmodernresultgrade > div {
+    flex: 1;
+}
+
+.catmodernresultgrade strong {
+    color: #20548c;
+    font-size: 14px;
+}
+
+.catmodernresultactions {
+    display: flex;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+.catmodernresultactions button {
+    flex: 1;
+}
+
+@media (max-width: 700px) {
+    .catmodernresultgrid {
+        grid-template-columns: 1fr;
+    }
+
+    .catgradepreviewgrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catresultentryform {
+        padding: 16px;
+    }
+}
+
+@media (max-width: 420px) {
+    .catmodernresultscore {
+        grid-template-columns: 1fr;
+    }
+
+    .catmodernresultactions {
+        flex-direction: column;
+    }
+}
+
+
+
+/* =========================================
+   ATTENDANCE PAGE DESIGN
+========================================= */
+
+.catattendancepage {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+.catattendancestats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.catpresenticon {
+    background: #e7f8ef;
+    color: #16834b;
+}
+
+.catabsenticon {
+    background: #fff0f0;
+    color: #d14343;
+}
+
+.catlateicon {
+    background: #fff6e5;
+    color: #c18418;
+}
+
+.catattendanceformpanel,
+.catattendancerecordspanel {
+    padding: 25px;
+}
+
+.catattendanceformpanel .catmodernpanelheading,
+.catattendancerecordspanel .catmodernpanelheading {
+    align-items: center;
+}
+
+.catattendanceaddbutton {
+    white-space: nowrap;
+}
+
+.catattendanceform {
+    margin-top: 25px;
+    padding-top: 22px;
+    border-top: 1px solid #edf0f5;
+}
+
+.catattendanceform .catmodernfield select,
+.catattendanceform .catmodernfield input {
+    width: 100%;
+}
+
+.catattendanceactions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+    margin-top: 5px;
+}
+
+.catattendancerecordcount {
+    padding: 8px 13px;
+    border-radius: 20px;
+    background: #eef3ff;
+    color: #2856a5;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.catattendancesearch {
+    margin: 20px 0 25px;
+}
+
+.catmodernattendancegrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.catmodernattendancecard {
+    padding: 21px;
+    border: 1px solid #e9edf4;
+    border-radius: 15px;
+    background: #fff;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catmodernattendancecard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 8px 22px rgba(20, 40, 80, 0.07);
+}
+
+.catmodernattendancetop {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 17px;
+}
+
+.catmodernattendanceavatar {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 12px;
+    background: #edf3ff;
+    color: #2856a5;
+    font-size: 18px;
+    font-weight: 800;
+}
+
+.catmodernattendancestatus {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.catstatuspresent {
+    background: #e7f8ef;
+    color: #16834b;
+}
+
+.catstatusabsent {
+    background: #fff0f0;
+    color: #c43d3d;
+}
+
+.catstatuslate {
+    background: #fff6e5;
+    color: #a66b0c;
+}
+
+.catmodernattendancecard h4 {
+    margin: 0 0 6px;
+    color: #172b4d;
+    font-size: 16px;
+}
+
+.catmodernattendanceclass {
+    margin: 0;
+    color: #758198;
+    font-size: 13px;
+}
+
+.catmodernattendancedate {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 18px;
+    padding-top: 14px;
+    border-top: 1px solid #edf0f5;
+    color: #526078;
+    font-size: 13px;
+}
+
+.catmodernattendanceactions {
+    display: flex;
+    gap: 10px;
+    margin-top: 17px;
+}
+
+.catmodernattendanceactions button {
+    flex: 1;
+}
+
+@media (max-width: 900px) {
+    .catmodernattendancegrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catattendancestats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .catattendanceformpanel,
+    .catattendancerecordspanel {
+        padding: 17px;
+    }
+
+    .catmodernattendancegrid {
+        grid-template-columns: 1fr;
+    }
+
+    .catattendanceformpanel .catmodernpanelheading,
+    .catattendancerecordspanel .catmodernpanelheading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catattendanceaddbutton {
+        width: 100%;
+    }
+
+    .catattendanceactions {
+        flex-direction: column;
+    }
+
+    .catattendanceactions button {
+        width: 100%;
+    }
+}
+
+
+/* =========================================
+   FEES AND PAYMENTS PAGE DESIGN
+========================================= */
+
+.catfeespage {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.catfeesstats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.catfeesstats .catmodernstatcard strong {
+    font-size: 19px;
+    overflow-wrap: anywhere;
+}
+
+.catfeepaidicon {
+    background: #e7f8ef;
+    color: #16834b;
+}
+
+.catfeebalanceicon {
+    background: #fff5e5;
+    color: #bd821b;
+}
+
+.catfeeaccounticon {
+    background: #edf2ff;
+    color: #365eae;
+}
+
+.catfeesquicksummary {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+}
+
+.catfeesquicksummary > div {
+    padding: 17px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #f7f9fd;
+    border: 1px solid #e9edf5;
+    border-radius: 12px;
+}
+
+.catfeesquicksummary span {
+    color: #68758a;
+    font-size: 13px;
+}
+
+.catfeesquicksummary strong {
+    color: #1c3154;
+    font-size: 19px;
+}
+
+.catfeesactionpanel,
+.catfeesaccountspanel,
+.catfeehistorypanel {
+    padding: 25px;
+}
+
+.catfeesform {
+    margin-top: 23px;
+    padding-top: 22px;
+    border-top: 1px solid #edf0f5;
+}
+
+.catfeesstudentdetails {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 35px;
+    padding: 16px;
+    background: #f5f8ff;
+    border-radius: 10px;
+}
+
+.catfeesstudentdetails div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.catfeesstudentdetails span {
+    color: #758198;
+    font-size: 12px;
+}
+
+.catfeesstudentdetails strong {
+    color: #1c3154;
+    font-size: 14px;
+}
+
+.catfeesavailablefees {
+    grid-column: 1 / -1;
+}
+
+.catfeesavailablefees h4 {
+    color: #1c3154;
+    margin: 5px 0 15px;
+}
+
+.catfeescheckboxgrid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+}
+
+.catfeescheckboxitem {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px;
+    border: 1px solid #e5eaf2;
+    border-radius: 11px;
+    cursor: pointer;
+}
+
+.catfeescheckboxitem:hover {
+    border-color: #8aa9e8;
+    background: #f8faff;
+}
+
+.catfeescheckboxitem input {
+    width: 17px;
+    height: 17px;
+    accent-color: #315da8;
+    flex-shrink: 0;
+}
+
+.catfeescheckboxdescription {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+    min-width: 0;
+}
+
+.catfeescheckboxdescription strong {
+    color: #243752;
+    font-size: 13px;
+}
+
+.catfeescheckboxdescription small {
+    color: #8994a7;
+    font-size: 11px;
+}
+
+.catfeescheckboxamount {
+    color: #2856a5;
+    font-size: 13px;
+    white-space: nowrap;
+}
+
+.catfeesalreadyadded {
+    background: #f6f8fa;
+    opacity: 0.7;
+    cursor: not-allowed;
+}
+
+.catfeestotalselected {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 20px;
+    padding: 17px;
+    background: #eef3ff;
+    border-radius: 10px;
+}
+
+.catfeestotalselected span {
+    color: #52647f;
+    font-size: 14px;
+}
+
+.catfeestotalselected strong {
+    color: #234f9b;
+    font-size: 19px;
+}
+
+.catfeesnotice {
+    padding: 14px;
+    background: #fff8e9;
+    color: #92671b;
+    border-radius: 9px;
+}
+
+.catfeesaccountspanel {
+    overflow: hidden;
+}
+
+.catfeessearch {
+    margin: 20px 0 24px;
+}
+
+.catmodernstudentfeeslist {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.catmodernstudentfeecard {
+    padding: 21px;
+    border: 1px solid #e7ebf2;
+    border-radius: 14px;
+    background: #fff;
+}
+
+.catmodernstudentfeeheader {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.catmodernstudentidentity {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.catmodernstudentfeeavatar {
+    width: 46px;
+    height: 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: #edf3ff;
+    color: #2856a5;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.catmodernstudentidentity h4 {
+    margin: 0 0 5px;
+    color: #1c3154;
+    font-size: 16px;
+}
+
+.catmodernstudentidentity p {
+    margin: 0;
+    color: #78859a;
+    font-size: 13px;
+}
+
+.catfeepaymentstatus {
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.catfeepaidstatus {
+    color: #16834b;
+    background: #e7f8ef;
+}
+
+.catfeepartstatus {
+    color: #a66b0c;
+    background: #fff5e5;
+}
+
+.catfeeunpaidstatus {
+    color: #c43d3d;
+    background: #fff0f0;
+}
+
+.catmodernfeesummarygrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.catmodernfeesummarygrid > div {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 14px;
+    border-radius: 10px;
+    background: #f7f9fc;
+    min-width: 0;
+}
+
+.catmodernfeesummarygrid span {
+    color: #7c8799;
+    font-size: 12px;
+}
+
+.catmodernfeesummarygrid strong {
+    color: #263c5c;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.catmodernfeesummarygrid .catfeegreen {
+    color: #16834b;
+}
+
+.catmodernfeesummarygrid .catfeered {
+    color: #c43d3d;
+}
+
+.catfeetablewrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e9edf3;
+    border-radius: 10px;
+}
+
+.catmodernfeestable {
+    width: 100%;
+    min-width: 850px;
+    border-collapse: collapse;
+    font-size: 13px;
+}
+
+.catmodernfeestable th {
+    padding: 14px 12px;
+    text-align: left;
+    background: #f3f6fb;
+    color: #42536d;
+    font-weight: 700;
+    border-bottom: 1px solid #e5eaf1;
+}
+
+.catmodernfeestable td {
+    padding: 13px 12px;
+    color: #526078;
+    border-bottom: 1px solid #edf0f5;
+    vertical-align: middle;
+}
+
+.catmodernfeestable tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.catmodernfeestable input {
+    width: 110px;
+    padding: 9px;
+    border: 1px solid #ccd5e3;
+    border-radius: 7px;
+}
+
+.catfeeactionbuttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.catfeeactionbuttons button {
+    padding: 7px 10px;
+    border-radius: 6px;
+    font-size: 11px;
+    cursor: pointer;
+}
+
+.catmodernhistorybutton {
+    border: 1px solid #d7e2f5;
+    background: #eef3ff;
+    color: #2856a5;
+}
+
+.catmodernstudentfeefooter {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    margin-top: 17px;
+    padding-top: 15px;
+    border-top: 1px solid #edf0f5;
+}
+
+.catmodernstudentfeefooter > span {
+    color: #7a8799;
+    font-size: 12px;
+}
+
+.catmodernstudentfeefooter button {
+    font-size: 12px;
+}
+
+.catfeehistorylist {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.catfeehistoryitem {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    padding: 15px;
+    border: 1px solid #e9edf3;
+    border-radius: 10px;
+}
+
+.catfeehistoryitem > div {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.catfeehistoryitem strong {
+    color: #16834b;
+    font-size: 15px;
+}
+
+.catfeehistoryitem span {
+    color: #7a8799;
+    font-size: 12px;
+}
+
+.catfeehistoryitem button {
+    white-space: nowrap;
+}
+
+.catfeesloading {
+    padding: 30px;
+    text-align: center;
+}
+
+@media (max-width: 900px) {
+    .catfeesstats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catfeescheckboxgrid {
+        grid-template-columns: 1fr;
+    }
+}
+
+@media (max-width: 600px) {
+    .catfeesactionpanel,
+    .catfeesaccountspanel,
+    .catfeehistorypanel {
+        padding: 17px;
+    }
+
+    .catfeesquicksummary {
+        grid-template-columns: 1fr;
+    }
+
+    .catfeesquicksummary > div {
+        padding: 14px;
+    }
+
+    .catfeesstudentdetails {
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .catmodernfeesummarygrid {
+        grid-template-columns: 1fr;
+    }
+
+    .catmodernstudentfeeheader {
+        align-items: flex-start;
+    }
+
+    .catmodernstudentfeefooter {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catmodernstudentfeefooter button {
+        width: 100%;
+    }
+
+    .catfeehistoryitem {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catfeehistoryitem button {
+        width: 100%;
+    }
+
+    .catfeesstats .catmodernstatcard strong {
+        font-size: 16px;
+    }
+}
+
+
+/* =========================================
+   TIMETABLE PAGE DESIGN
+========================================= */
+
+.cattimetablepage {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.cattimetablestats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.cattimetableformpanel,
+.cattimetableviewpanel {
+    padding: 25px;
+}
+
+.cattimetableform {
+    margin-top: 23px;
+    padding-top: 22px;
+    border-top: 1px solid #edf0f5;
+}
+
+.cattimetableactions {
+    grid-column: 1 / -1;
+    display: flex;
+    gap: 12px;
+}
+
+.cattimetablefilters {
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+    gap: 18px;
+    margin-top: 22px;
+}
+
+.cattimetablefilters .catmodernfield select,
+.cattimetablefilters .catmodernfield input {
+    width: 100%;
+}
+
+.cattimetableclasssummary {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin: 20px 0;
+}
+
+.cattimetableclasssummary > div {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    padding: 15px;
+    border-radius: 10px;
+    background: #f5f8ff;
+}
+
+.cattimetableclasssummary span {
+    color: #77849a;
+    font-size: 12px;
+}
+
+.cattimetableclasssummary strong {
+    color: #254f96;
+    font-size: 17px;
+}
+
+.cattimetabletablewrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e5eaf2;
+    border-radius: 12px;
+}
+
+.catmoderntimetabletable {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.catmoderntimetabletable th {
+    padding: 16px 12px;
+    background: #1c3154;
+    color: #fff;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.catmoderntimetabletable th:first-child {
+    text-align: left;
+}
+
+.catmoderntimetabletable td {
+    padding: 12px;
+    border: 1px solid #edf0f5;
+    vertical-align: top;
+    min-width: 135px;
+}
+
+.catmoderntimetabletable tbody tr:nth-child(even) {
+    background: #fafbfe;
+}
+
+.catmoderntimetabletable tbody tr:hover {
+    background: #f5f8ff;
+}
+
+.cattimetabletimeheading {
+    min-width: 125px;
+}
+
+.cattimetabletimecell {
+    min-width: 125px;
+    background: #f2f5fb;
+}
+
+.cattimetabletimecell strong,
+.cattimetabletimecell span {
+    display: block;
+}
+
+.cattimetabletimecell strong {
+    color: #1c3154;
+    font-size: 13px;
+}
+
+.cattimetabletimecell span {
+    margin-top: 5px;
+    color: #8994a7;
+    font-size: 11px;
+}
+
+.catmoderntimetablelesson {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-height: 95px;
+    padding: 11px;
+    border-left: 3px solid #416cb5;
+    border-radius: 7px;
+    background: #edf3ff;
+}
+
+.catmoderntimetablelesson > strong {
+    color: #234b8e;
+    font-size: 13px;
+}
+
+.catmoderntimetablelesson > span {
+    color: #62738e;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.catmoderntimetableactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: auto;
+}
+
+.catmoderntimetableactions button {
+    padding: 6px 9px;
+    border-radius: 6px;
+    font-size: 10px;
+    cursor: pointer;
+}
+
+.cattimetableblank {
+    display: block;
+    padding: 15px 5px;
+    color: #b5bdca;
+    text-align: center;
+    font-size: 17px;
+}
+
+.cattimetableemptycell {
+    padding: 45px 15px !important;
+    text-align: center;
+}
+
+.cattimetableemptycell > span,
+.cattimetableemptycell > strong {
+    display: block;
+}
+
+.cattimetableemptycell > span {
+    margin-bottom: 10px;
+    font-size: 30px;
+}
+
+.cattimetableemptycell > strong {
+    color: #1c3154;
+    font-size: 16px;
+}
+
+.cattimetableemptycell p {
+    color: #7d899c;
+    font-size: 13px;
+}
+
+.cattimetablelegend {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    margin-top: 17px;
+    color: #7b8799;
+    font-size: 12px;
+}
+
+.cattimetablelegenddot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #416cb5;
+}
+
+.cattimetableblanklegend {
+    margin-left: 15px;
+    color: #b5bdca;
+    font-size: 17px;
+}
+
+@media (max-width: 900px) {
+    .cattimetablestats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .cattimetableclasssummary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    .cattimetableformpanel,
+    .cattimetableviewpanel {
+        padding: 17px;
+    }
+
+    .cattimetablefilters {
+        grid-template-columns: 1fr;
+    }
+
+    .cattimetableactions {
+        flex-direction: column;
+    }
+
+    .cattimetableactions button {
+        width: 100%;
+    }
+
+    .cattimetableclasssummary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .cattimetablelegend {
+        flex-wrap: wrap;
+    }
+}
+
+/* feesfixed */
+
+
+/* =========================================
+   FEES PAGE - CLASS AND STUDENT DROPDOWNS
+========================================= */
+
+.catfeesclasspanel {
+    margin-top: 24px;
+}
+
+.catfeesclassselector {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: end;
+    gap: 20px;
+    margin: 24px 0;
+    padding: 20px;
+    background: #f7f9fc;
+    border: 1px solid #e7edf5;
+    border-radius: 14px;
+}
+
+.catfeesclassselector .catmodernfield {
+    width: 100%;
+    max-width: 420px;
+}
+
+.catfeesclassselector select {
+    width: 100%;
+    min-height: 48px;
+}
+
+.catfeesclasscount {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 125px;
+    min-height: 65px;
+    padding: 10px 18px;
+    background: #eaf2ff;
+    border-radius: 12px;
+    color: #244f91;
+}
+
+.catfeesclasscount strong {
+    font-size: 22px;
+}
+
+.catfeesclasscount span {
+    font-size: 12px;
+}
+
+.catfeesstudentlist {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-top: 18px;
+}
+
+.catfeesstudentitem {
+    overflow: hidden;
+    border: 1px solid #e1e8f0;
+    border-radius: 13px;
+    background: #fff;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+.catfeesstudentitemactive {
+    border-color: #8aafe9;
+    box-shadow: 0 5px 18px rgba(32, 76, 137, 0.08);
+}
+
+.catfeesstudentbutton {
+    width: 100%;
+    min-height: 76px;
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    border: none;
+    background: #fff;
+    cursor: pointer;
+    text-align: left;
+}
+
+.catfeesstudentbutton:hover {
+    background: #f7faff;
+}
+
+.catfeesstudentleft,
+.catfeesstudentright {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+}
+
+.catfeesstudentleft > div:last-child {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.catfeesstudentleft strong {
+    color: #172b4d;
+    font-size: 14px;
+}
+
+.catfeesstudentleft span {
+    color: #748198;
+    font-size: 12px;
+}
+
+.catfeesstudentavatar {
+    width: 43px;
+    height: 43px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    border-radius: 12px;
+    background: #eaf1ff;
+    color: #28589c;
+    font-size: 17px;
+    font-weight: 700;
+}
+
+.catfeesstudentchevron {
+    width: 29px;
+    height: 29px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #edf3fb;
+    color: #28589c;
+    font-size: 20px;
+    font-weight: 600;
+}
+
+.catfeesstudentdetailsopen {
+    padding: 22px;
+    border-top: 1px solid #e8edf4;
+    background: #fbfcfe;
+}
+
+.catfeesstudentoverview {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 13px;
+    margin-bottom: 24px;
+}
+
+.catfeesstudentoverview > div {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 17px;
+    background: #fff;
+    border: 1px solid #e7edf5;
+    border-radius: 11px;
+}
+
+.catfeesstudentoverview span {
+    color: #718096;
+    font-size: 12px;
+}
+
+.catfeesstudentoverview strong {
+    color: #1c2d48;
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.catfeegreen {
+    color: #13845c !important;
+}
+
+.catfeered {
+    color: #c34444 !important;
+}
+
+.catfeesdetailsheading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 16px;
+}
+
+.catfeesdetailsheading h4 {
+    margin: 0;
+    color: #1b2d49;
+    font-size: 16px;
+}
+
+.catfeesnoaccounts {
+    padding: 24px;
+    text-align: center;
+    background: #fff;
+    border: 1px dashed #cbd6e5;
+    border-radius: 12px;
+}
+
+.catfeesnoaccounts p {
+    margin: 0 0 15px;
+    color: #718096;
+    font-size: 13px;
+}
+
+.catfeepaymentstatus {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.catfeepaidstatus {
+    background: #e5f6ed;
+    color: #16804d;
+}
+
+.catfeepartstatus {
+    background: #fff3d9;
+    color: #9a6800;
+}
+
+.catfeeunpaidstatus {
+    background: #fdeaea;
+    color: #b83d3d;
+}
+
+.catfeetablewrapper {
+    width: 100%;
+    overflow-x: auto;
+    border: 1px solid #e6ebf2;
+    border-radius: 10px;
+}
+
+.catmodernfeestable {
+    width: 100%;
+    min-width: 760px;
+    border-collapse: collapse;
+    background: #fff;
+}
+
+.catmodernfeestable th {
+    padding: 13px 14px;
+    background: #f1f5fa;
+    color: #52627a;
+    font-size: 11px;
+    font-weight: 700;
+    text-align: left;
+    white-space: nowrap;
+}
+
+.catmodernfeestable td {
+    padding: 14px;
+    border-top: 1px solid #edf0f5;
+    color: #34445d;
+    font-size: 12px;
+    vertical-align: middle;
+}
+
+.catfeeactionbuttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.catmodernhistorybutton {
+    padding: 7px 10px;
+    border: 1px solid #cbdaf0;
+    border-radius: 7px;
+    background: #edf4ff;
+    color: #28589c;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.catmodernhistorybutton:hover {
+    background: #dceaff;
+}
+
+.catfeeeditinput {
+    width: 110px;
+    max-width: 100%;
+    padding: 8px;
+    border: 1px solid #cbd5e1;
+    border-radius: 7px;
+}
+
+.catmodernstudentfeefooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 17px;
+    margin-top: 15px;
+    border-top: 1px solid #e8edf4;
+}
+
+.catmodernstudentfeefooter > span {
+    color: #718096;
+    font-size: 12px;
+}
+
+@media (max-width: 700px) {
+    .catfeesclassselector {
+        grid-template-columns: 1fr;
+    }
+
+    .catfeesclassselector .catmodernfield {
+        max-width: none;
+    }
+
+    .catfeesclasscount {
+        align-items: flex-start;
+        width: 100%;
+    }
+
+    .catfeesstudentoverview {
+        grid-template-columns: 1fr;
+    }
+
+    .catfeesstudentdetailsopen {
+        padding: 14px;
+    }
+}
+
+@media (max-width: 480px) {
+    .catfeesstudentbutton {
+        padding: 12px;
+    }
+
+    .catfeesstudentleft {
+        gap: 9px;
+    }
+
+    .catfeesstudentleft strong {
+        font-size: 12px;
+    }
+
+    .catfeesstudentright {
+        gap: 7px;
+    }
+
+    .catfeesstudentright .catfeepaymentstatus {
+        font-size: 9px;
+        padding: 5px 7px;
+    }
+
+    .catfeesdetailsheading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catfeesstudentoverview strong {
+        font-size: 15px;
+    }
+}
+
+
+/* =========================================
+   CHRISHILL ACADEMY - ATTENDANCE DESIGN
+========================================= */
+
+.catattendancepage {
+    display: flex;
+    flex-direction: column;
+    gap: 25px;
+}
+
+/* Welcome banner */
+
+.catattendancewelcome {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 38px 42px;
+    border-radius: 20px;
+    background: linear-gradient(120deg, #102b50, #174d7c, #2479a5);
+    color: #fff;
+    box-shadow: 0 12px 30px rgba(16, 43, 80, 0.14);
+}
+
+.catattendancewelcome::after {
+    content: "";
+    position: absolute;
+    width: 280px;
+    height: 280px;
+    right: 15%;
+    top: -170px;
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 50%;
+}
+
+.catattendancewelcomecontent {
+    position: relative;
+    z-index: 1;
+    max-width: 570px;
+}
+
+.catattendanceeyebrow {
+    display: inline-block;
+    margin-bottom: 13px;
+    color: #a9d8f5;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 2px;
+}
+
+.catattendancewelcome h2 {
+    margin: 0 0 12px;
+    color: #fff;
+    font-size: clamp(25px, 3vw, 34px);
+    font-weight: 800;
+    line-height: 1.2;
+}
+
+.catattendancewelcomecontent p {
+    max-width: 480px;
+    margin: 0 0 22px;
+    color: #d9e8f4;
+    font-size: 14px;
+    line-height: 1.8;
+}
+
+.catattendanceherobutton {
+    padding: 12px 20px;
+    border: none;
+    border-radius: 9px;
+    background: #fff;
+    color: #174d7c;
+    font-size: 13px;
+    font-weight: 800;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.catattendanceherobutton:hover {
+    background: #e7f3fb;
+    transform: translateY(-2px);
+}
+
+.catattendancewelcomevisual {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-width: 190px;
+    padding: 15px;
+    text-align: center;
+}
+
+.catattendancevisualcircle {
+    display: grid;
+    width: 105px;
+    height: 105px;
+    margin-bottom: 13px;
+    place-items: center;
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 50%;
+    background: rgba(255,255,255,0.12);
+}
+
+.catattendancevisualcircle span {
+    font-size: 46px;
+}
+
+.catattendancewelcomevisual strong {
+    color: #fff;
+    font-size: 14px;
+}
+
+.catattendancewelcomevisual small {
+    margin-top: 5px;
+    color: #c9dfef;
+    font-size: 11px;
+}
+
+/* Section heading */
+
+.catattendancestatheading {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 15px;
+}
+
+.catattendancestatheading span,
+.catattendanceformeyebrow {
+    color: #2678ad;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+}
+
+.catattendancestatheading h3 {
+    margin: 5px 0 0;
+    color: #173454;
+    font-size: 21px;
+    font-weight: 800;
+}
+
+.catattendancestatheading p {
+    margin: 0;
+    color: #758397;
+    font-size: 12px;
+}
+
+/* Statistics */
+
+.catattendancestats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.catattendancestats .catmodernstatcard {
+    min-height: 105px;
+    padding: 20px;
+    border: 1px solid #e8edf3;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(20, 47, 75, 0.045);
+    transition: 0.2s ease;
+}
+
+.catattendancestats .catmodernstatcard:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 22px rgba(20, 47, 75, 0.09);
+}
+
+.catattendancestats .catmodernstatcard span {
+    display: block;
+    margin-bottom: 7px;
+    color: #758397;
+    font-size: 12px;
+}
+
+.catattendancestats .catmodernstatcard strong {
+    color: #173454;
+    font-size: 25px;
+    font-weight: 800;
+}
+
+.catattendancestats .catmodernstaticon {
+    display: grid;
+    width: 43px;
+    height: 43px;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 12px;
+    background: #eaf3fc;
+    color: #2874ac;
+    font-size: 20px;
+}
+
+.catattendancestats .catpresenticon {
+    background: #e5f7ee;
+    color: #15945a;
+}
+
+.catattendancestats .catabsenticon {
+    background: #fff0ef;
+    color: #d84c4c;
+}
+
+.catattendancestats .catlateicon {
+    background: #fff5df;
+    color: #c58a16;
+}
+
+/* Attendance progress */
+
+.catattendanceprogresspanel {
+    padding: 21px 24px;
+    border: 1px solid #e7edf4;
+    border-radius: 15px;
+    background: #fff;
+    box-shadow: 0 5px 18px rgba(20, 47, 75, 0.04);
+}
+
+.catattendanceprogresspanel > div:first-child {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 13px;
+}
+
+.catattendanceprogresspanel > div:first-child span {
+    color: #52657a;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.catattendanceprogresspanel > div:first-child strong {
+    color: #1673a9;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.catattendanceprogresstrack {
+    overflow: hidden;
+    height: 10px;
+    border-radius: 20px;
+    background: #edf1f6;
+}
+
+.catattendanceprogressfill {
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #1675ad, #36b3a0);
+    transition: width 0.4s ease;
+}
+
+.catattendanceprogresspanel small {
+    display: block;
+    margin-top: 10px;
+    color: #8793a2;
+    font-size: 11px;
+}
+
+/* Form panel */
+
+.catattendanceformpanel,
+.catattendancerecordspanel {
+    padding: 25px;
+    border: 1px solid #e7edf4;
+    border-radius: 17px;
+    background: #fff;
+    box-shadow: 0 6px 22px rgba(20, 47, 75, 0.045);
+}
+
+.catattendanceformpanel .catmodernpanelheading,
+.catattendancerecordheading {
+    align-items: center;
+}
+
+.catattendanceformpanel h3,
+.catattendancerecordheading h3 {
+    margin: 7px 0;
+    color: #173454;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.catattendanceformpanel .catmodernpanelheading p,
+.catattendancerecordheading p {
+    margin: 0;
+    color: #8491a1;
+    font-size: 12px;
+    line-height: 1.6;
+}
+
+.catattendanceform {
+    margin-top: 24px;
+    padding-top: 22px;
+    border-top: 1px solid #edf1f5;
+}
+
+.catattendanceform .catmodernfield label {
+    margin-bottom: 9px;
+    color: #344a61;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.catattendanceform .catmodernfield input,
+.catattendanceform .catmodernfield select {
+    width: 100%;
+    min-height: 45px;
+    padding: 10px 13px;
+    border: 1px solid #dce4ed;
+    border-radius: 9px;
+    background: #fbfcfe;
+    color: #263d55;
+    font-size: 13px;
+    outline: none;
+    transition: 0.2s ease;
+}
+
+.catattendanceform .catmodernfield input:focus,
+.catattendanceform .catmodernfield select:focus {
+    border-color: #3989bd;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(57,137,189,0.1);
+}
+
+.catattendanceform .catmodernfield input[readonly] {
+    background: #f0f4f8;
+    color: #64768a;
+}
+
+.catattendanceform .catmodernfield small {
+    display: block;
+    margin-top: 7px;
+    color: #c17a26;
+    font-size: 11px;
+}
+
+.catattendanceactions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    grid-column: 1 / -1;
+    margin-top: 5px;
+}
+
+.catattendanceactions button {
+    min-height: 42px;
+    padding: 10px 20px;
+    border-radius: 8px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.catattendanceactions button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Records panel */
+
+.catattendancerecordspanel {
+    min-width: 0;
+}
+
+.catattendancerecordcount {
+    padding: 8px 13px;
+    border-radius: 20px;
+    background: #eaf3fb;
+    color: #2675a8;
+    font-size: 11px;
+    font-weight: 800;
+    white-space: nowrap;
+}
+
+.catattendancesearch {
+    margin: 23px 0;
+    border: 1px solid #e0e7ef;
+    border-radius: 10px;
+    background: #f9fbfd;
+}
+
+.catattendancesearch:focus-within {
+    border-color: #3989bd;
+    box-shadow: 0 0 0 3px rgba(57,137,189,0.08);
+}
+
+.catattendancesearch input {
+    background: transparent;
+    color: #263d55;
+    font-size: 13px;
+}
+
+.catmodernattendancegrid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 17px;
+}
+
+.catmodernattendancecard {
+    position: relative;
+    min-width: 0;
+    padding: 20px;
+    border: 1px solid #e7edf4;
+    border-radius: 14px;
+    background: #fff;
+    transition: 0.2s ease;
+}
+
+.catmodernattendancecard:hover {
+    border-color: #c8dced;
+    transform: translateY(-3px);
+    box-shadow: 0 9px 22px rgba(20, 47, 75, 0.07);
+}
+
+.catmodernattendancetop {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 16px;
+}
+
+.catmodernattendanceavatar {
+    display: grid;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border-radius: 13px;
+    background: #eaf3fb;
+    color: #236c9d;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.catmodernattendancestatus {
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+.catstatuspresent {
+    background: #e6f7ee;
+    color: #13864f;
+}
+
+.catstatusabsent {
+    background: #fff0ef;
+    color: #cb4141;
+}
+
+.catstatuslate {
+    background: #fff5df;
+    color: #a9750e;
+}
+
+.catmodernattendancecard h4 {
+    overflow: hidden;
+    margin: 0 0 5px;
+    color: #203a55;
+    font-size: 15px;
+    font-weight: 800;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.catmodernattendanceclass {
+    margin: 0 0 16px;
+    color: #7d8c9d;
+    font-size: 12px;
+}
+
+.catmodernattendancedate {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 0;
+    border-top: 1px solid #edf1f5;
+    color: #5f7185;
+    font-size: 12px;
+}
+
+.catmodernattendanceactions {
+    display: flex;
+    gap: 9px;
+    margin-top: 12px;
+}
+
+.catmodernattendanceactions button {
+    flex: 1;
+    min-height: 36px;
+    padding: 8px 10px;
+    border-radius: 7px;
+    font-size: 11px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+.catmodernattendanceactions button:hover {
+    transform: translateY(-1px);
+}
+
+/* Responsive layout */
+
+@media (max-width: 900px) {
+    .catmodernattendancegrid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .catattendancestats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .catattendancewelcome {
+        padding: 27px 22px;
+    }
+
+    .catattendancewelcomevisual {
+        display: none;
+    }
+
+    .catattendancewelcome h2 {
+        font-size: 25px;
+    }
+
+    .catattendancestatheading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .catattendancestats {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .catattendancestats .catmodernstatcard {
+        min-height: 90px;
+        padding: 13px;
+        gap: 10px;
+    }
+
+    .catattendancestats .catmodernstaticon {
+        width: 36px;
+        height: 36px;
+        font-size: 16px;
+    }
+
+    .catattendancestats .catmodernstatcard strong {
+        font-size: 21px;
+    }
+
+    .catattendanceformpanel,
+    .catattendancerecordspanel {
+        padding: 18px;
+    }
+
+    .catmodernattendancegrid {
+        grid-template-columns: 1fr;
+    }
+
+    .catattendanceactions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .catattendancerecordheading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 380px) {
+    .catattendancestats .catmodernstatcard {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}
+
+
+/* =========================================
+   ATTENDANCE RECORD FORM - PREMIUM DESIGN
+========================================= */
+
+.catattendanceformpanel {
+    padding: 30px;
+    border: 1px solid #e3eaf2;
+    border-radius: 18px;
+    background: #ffffff;
+    box-shadow: 0 10px 30px rgba(23, 52, 84, 0.07);
+}
+
+.catattendanceformpanel .catmodernpanelheading {
+    padding-bottom: 20px;
+    border-bottom: 1px solid #edf1f5;
+}
+
+.catattendanceformpanel .catmodernpanelheading h3 {
+    margin: 8px 0;
+    color: #173454;
+    font-size: 22px;
+    font-weight: 800;
+}
+
+.catattendanceformpanel .catmodernpanelheading p {
+    color: #8190a2;
+    font-size: 13px;
+}
+
+.catattendanceform {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+    margin-top: 25px;
+}
+
+.catattendanceform .catmodernfield {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+}
+
+.catattendanceform .catmodernfield label {
+    color: #263f59;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+.catattendanceform .catmodernfield input,
+.catattendanceform .catmodernfield select {
+    box-sizing: border-box;
+    width: 100%;
+    height: 49px;
+    padding: 0 15px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #f8fafd;
+    color: #263f59;
+    font-family: inherit;
+    font-size: 13px;
+    transition: all 0.25s ease;
+}
+
+.catattendanceform .catmodernfield input:hover,
+.catattendanceform .catmodernfield select:hover {
+    border-color: #9bbbd5;
+}
+
+.catattendanceform .catmodernfield input:focus,
+.catattendanceform .catmodernfield select:focus {
+    border-color: #287eb5;
+    background: #ffffff;
+    outline: none;
+    box-shadow: 0 0 0 4px rgba(40, 126, 181, 0.10);
+}
+
+.catattendanceform .catmodernfield input[readonly] {
+    background: #edf3f8;
+    color: #64778b;
+    cursor: not-allowed;
+}
+
+.catattendanceform .catmodernfield select {
+    cursor: pointer;
+}
+
+.catattendanceactions {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    margin-top: 8px;
+    padding-top: 22px;
+    border-top: 1px solid #edf1f5;
+}
+
+.catattendanceactions button {
+    min-width: 145px;
+    min-height: 45px;
+    padding: 12px 22px;
+    border: none;
+    border-radius: 9px;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.catattendanceactions .catmodernprimarybutton {
+    background: linear-gradient(135deg, #174d7c, #287fb5);
+    color: #ffffff;
+    box-shadow: 0 5px 12px rgba(23, 77, 124, 0.15);
+}
+
+.catattendanceactions .catmodernprimarybutton:hover {
+    background: linear-gradient(135deg, #123b61, #216b9b);
+    transform: translateY(-2px);
+}
+
+.catattendanceactions .catmoderncancelbutton {
+    border: 1px solid #dce4ed;
+    background: #f5f7fa;
+    color: #52657a;
+}
+
+.catattendanceactions .catmoderncancelbutton:hover {
+    background: #e9eef4;
+}
+
+@media (max-width: 600px) {
+    .catattendanceformpanel {
+        padding: 20px 16px;
+    }
+
+    .catattendanceform {
+        grid-template-columns: 1fr;
+        gap: 17px;
+    }
+
+    .catattendanceactions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .catattendanceactions button {
+        width: 100%;
+    }
+}
+
+
+
+/* =========================================
+   CHRISHILL ACADEMY - FEES FORMS DESIGN
+========================================= */
+
+.catfeesclasspanel,
+.catmodernpanel:has(.catfeesstudentlist) {
+    border-radius: 18px;
+}
+
+/* Fee form panels */
+
+.catfeesclasspanel,
+.catmodernpanel:has(.catfeesstudentlist),
+.catmodernpanel:has(.catmodernfeestable) {
+    background: #ffffff;
+}
+
+.catfeesclasspanel {
+    padding: 28px;
+    border: 1px solid #e4ebf3;
+    box-shadow: 0 9px 25px rgba(23, 52, 84, 0.06);
+}
+
+/* Form headings */
+
+.catfeesclasspanel h3,
+.catfeesclasspanel h2 {
+    color: #173454;
+    font-weight: 800;
+}
+
+.catfeesclasspanel p {
+    color: #8290a0;
+    line-height: 1.7;
+}
+
+/* Form labels */
+
+.catfeesclasspanel label,
+.catfeesclasspanel .catmodernfield label {
+    display: block;
+    margin-bottom: 9px;
+    color: #29445f;
+    font-size: 13px;
+    font-weight: 750;
+}
+
+/* Dropdowns and inputs */
+
+.catfeesclasspanel input,
+.catfeesclasspanel select,
+.catfeesclasspanel textarea {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 47px;
+    padding: 11px 14px;
+    border: 1px solid #dce5ef;
+    border-radius: 10px;
+    background: #f8fafd;
+    color: #263f59;
+    font-family: inherit;
+    font-size: 13px;
+    outline: none;
+    transition: all 0.2s ease;
+}
+
+.catfeesclasspanel input:focus,
+.catfeesclasspanel select:focus,
+.catfeesclasspanel textarea:focus {
+    border-color: #287eb5;
+    background: #ffffff;
+    box-shadow: 0 0 0 4px rgba(40, 126, 181, 0.09);
+}
+
+/* Student selection */
+
+.catfeesstudentlist {
+    display: flex;
+    flex-direction: column;
+    gap: 11px;
+}
+
+.catfeesstudentitem {
+    border: 1px solid #e3eaf2;
+    border-radius: 12px;
+    background: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.catfeesstudentitem:hover {
+    border-color: #9fc4df;
+    box-shadow: 0 5px 15px rgba(23, 77, 124, 0.06);
+}
+
+.catfeesstudentitemactive {
+    border-color: #287eb5;
+    background: #f3f8fc;
+}
+
+/* Fee selection options */
+
+.catfeesclasspanel input[type="checkbox"] {
+    width: 18px;
+    min-height: 18px;
+    height: 18px;
+    accent-color: #2379ad;
+    cursor: pointer;
+}
+
+.catfeesclasspanel label:has(input[type="checkbox"]) {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 13px 15px;
+    border: 1px solid #e5ebf2;
+    border-radius: 10px;
+    background: #f9fbfd;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.catfeesclasspanel label:has(input[type="checkbox"]):hover {
+    border-color: #9fc4df;
+    background: #f1f7fc;
+}
+
+/* Buttons */
+
+.catfeesclasspanel button {
+    min-height: 42px;
+    padding: 11px 19px;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 750;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.catfeesclasspanel button:hover {
+    transform: translateY(-2px);
+}
+
+/* Payment amount fields */
+
+.catfeesclasspanel input[type="number"] {
+    font-variant-numeric: tabular-nums;
+}
+
+/* Payment and assignment sections */
+
+.catfeesclasspanel .catmodernformactions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    padding-top: 18px;
+    border-top: 1px solid #edf1f5;
+}
+
+/* Fee account table */
+
+.catmodernfeestable {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.catmodernfeestable th {
+    padding: 14px;
+    background: #f1f5f9;
+    color: #40566d;
+    font-size: 11px;
+    font-weight: 800;
+    text-align: left;
+}
+
+.catmodernfeestable td {
+    padding: 14px;
+    border-bottom: 1px solid #edf1f5;
+    color: #53677c;
+    font-size: 12px;
+}
+
+.catmodernfeestable tr:hover td {
+    background: #f8fbfd;
+}
+
+/* Payment status */
+
+.catfeepaidstatus,
+.catfeepartstatus,
+.catfeeunpaidstatus {
+    display: inline-block;
+    padding: 6px 11px;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+}
+
+/* Responsive */
+
+@media (max-width: 650px) {
+    .catfeesclasspanel {
+        padding: 19px 15px;
+    }
+
+    .catfeesclasspanel .catmodernformactions {
+        flex-direction: column;
+    }
+
+    .catfeesclasspanel .catmodernformactions button {
+        width: 100%;
+    }
+
+    .catmodernfeestable {
+        min-width: 650px;
+    }
+}

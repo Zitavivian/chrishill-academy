@@ -5,62 +5,166 @@
   justify-content: center;
   align-items: center;
   background: #f1f3f8;
-  padding: 20px;
+  padding: 30px 16px;
+  box-sizing: border-box;
 }
 
 .catloginbox {
   width: 100%;
-  max-width: 430px;
-  background: white;
+  max-width: 480px;
+  background: #ffffff;
   padding: 40px;
   border-radius: 12px;
   box-shadow: 0 5px 25px rgba(0, 0, 0, 0.12);
+  box-sizing: border-box;
 }
 
 .catloginbox h1 {
   color: #102b50;
   text-align: center;
-  font-size: 25px;
-  margin-bottom: 10px;
+  font-size: 26px;
+  margin: 0 0 12px;
 }
 
 .catloginbox h2 {
   text-align: center;
-  color: #333;
-  margin-bottom: 10px;
+  color: #333333;
+  font-size: 21px;
+  margin: 0 0 10px;
 }
 
 .catloginbox p {
   text-align: center;
-  color: #777;
-  margin-bottom: 25px;
+  color: #777777;
+  line-height: 1.6;
+  margin: 0 0 25px;
 }
 
 .catloginbox label {
   display: block;
-  margin: 15px 0 7px;
-  font-weight: bold;
-  color: #333;
+  margin: 16px 0 7px;
+  font-weight: 600;
+  font-size: 14px;
+  color: #333333;
 }
 
-.catloginbox input {
+.catloginbox input,
+.catloginbox select,
+.catloginbox textarea {
+  display: block;
   width: 100%;
   padding: 13px;
-  border: 1px solid #ccc;
+  border: 1px solid #cccccc;
   border-radius: 6px;
+  box-sizing: border-box;
+  background: #ffffff;
+  color: #333333;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.catloginbox input:focus,
+.catloginbox select:focus,
+.catloginbox textarea:focus {
+  border-color: #b9975b;
+  box-shadow: 0 0 0 3px rgba(185, 151, 91, 0.15);
+}
+
+.catloginbox input::placeholder {
+  color: #999999;
+}
+
+.catloginbox select {
+  cursor: pointer;
+}
+
+.catloginbox textarea {
+  min-height: 90px;
+  resize: vertical;
+}
+
+/* Student class field */
+.catclassfield {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  margin-top: 16px;
+}
+
+.catclassfield label {
+  margin: 0 0 7px;
+}
+
+.catclassfield select {
+  width: 100%;
+  margin: 0;
+}
+
+.catclassfield .catregistrationnotice {
+  display: block;
+  position: static;
+  order: 2;
+  width: 100%;
+  box-sizing: border-box;
+  margin: 8px 0 0;
+}
+
+/* Password field */
+.catpasswordfield {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+.catpasswordfield input {
+  width: 100%;
+  padding-right: 48px;
   box-sizing: border-box;
 }
 
+.catpasswordtoggle {
+  position: absolute !important;
+  right: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 32px !important;
+  height: 32px;
+  padding: 6px !important;
+  margin: 0 !important;
+  background: transparent !important;
+  color: #142f50 !important;
+  border: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.catpasswordtoggle svg {
+  width: 21px;
+  height: 21px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Main form button */
 .catloginbox button {
   width: 100%;
   padding: 14px;
   margin-top: 25px;
   background: #102b50;
-  color: white;
+  color: #ffffff;
   border: none;
   border-radius: 6px;
   cursor: pointer;
   font-size: 16px;
+  font-weight: 600;
+  transition: background 0.2s;
 }
 
 .catloginbox button:hover {
@@ -72,8 +176,98 @@
   cursor: not-allowed;
 }
 
+/* Messages */
 .catloginmessage {
   color: #c62828;
   margin-top: 15px;
   font-size: 14px;
+  text-align: center;
+  line-height: 1.5;
+}
+
+/* Registration notices */
+.catregistrationnotice {
+  display: block;
+  position: static;
+  padding: 13px 15px;
+  margin: 15px 0;
+  background: #fff8e8;
+  border: 1px solid #e6cf9b;
+  border-radius: 6px;
+  color: #765a20;
+  font-size: 14px;
+  line-height: 1.6;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Generated school ID */
+.catgeneratedid {
+  margin: 18px 0;
+  padding: 15px;
+  background: #f4f0e7;
+  border: 1px solid #d8c49b;
+  border-radius: 8px;
+  text-align: center;
+}
+
+.catgeneratedid h3 {
+  color: #142f50;
+  letter-spacing: 1px;
+  margin: 10px 0;
+  font-size: 22px;
+}
+
+/* Links */
+.catloginbox a {
+  color: #102b50;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.catloginbox a:hover {
+  color: #b18a45;
+  text-decoration: underline;
+}
+
+/* Responsive layout */
+@media (max-width: 600px) {
+  .catlogin {
+    padding: 20px 12px;
+    align-items: flex-start;
+  }
+
+  .catloginbox {
+    max-width: 100%;
+    padding: 28px 20px;
+    margin: auto 0;
+  }
+
+  .catloginbox h1 {
+    font-size: 23px;
+  }
+
+  .catloginbox h2 {
+    font-size: 19px;
+  }
+
+  .catloginbox input,
+  .catloginbox select,
+  .catloginbox textarea {
+    font-size: 16px;
+  }
+
+  .catloginbox button {
+    padding: 14px;
+  }
+}
+
+@media (max-width: 360px) {
+  .catloginbox {
+    padding: 24px 16px;
+  }
+
+  .catloginbox h1 {
+    font-size: 21px;
+  }
 }

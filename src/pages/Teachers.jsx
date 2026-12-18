@@ -3,8 +3,13 @@ import { useState, useEffect } from 'react';
 import API_BASE_URL from '../api';
 
 function Teachers() {
-
     const API_URL = `${API_BASE_URL}/api/teachers`;
+
+    const [teachers, setTeachers] = useState([]);
+    const [editId, setEditId] = useState(null);
+    const [search, setSearch] = useState('');
+    const [loading, setLoading] = useState(true);
+    const [saving, setSaving] = useState(false);
 
     const [teachername, setTeachername] = useState('');
     const [staffId, setStaffId] = useState('');
@@ -12,12 +17,6 @@ function Teachers() {
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
 
-    const [teachers, setTeachers] = useState([]);
-
-    const [editId, setEditId] = useState(null);
-    const [search, setSearch] = useState('');
-
-    // LOGIN TOKEN
     function getHeaders(includeContentType = false) {
         const token = sessionStorage.getItem('token');
 
@@ -32,38 +31,42 @@ function Teachers() {
         return headers;
     }
 
-    // GET: Retrieve teachers from MySQL
-    useEffect(() => {
+    // Retrieve all registered teachers
+    async function fetchTeachers() {
+        try {
+            setLoading(true);
 
-        async function fetchTeachers() {
-            try {
-                const response = await fetch(API_URL, {
-                    headers: getHeaders()
-                });
+            const response = await fetch(API_URL, {
+                headers: getHeaders()
+            });
 
-                const data = await response.json();
+            const data = await response.json();
 
-                if (!response.ok) {
-                    throw new Error(data.message || 'Could not retrieve teachers');
-                }
-
-                setTeachers(
-                    Array.isArray(data.teachers) ? data.teachers : []
-                );
-
-            } catch (error) {
-                console.error('Error retrieving teachers:', error);
-                alert(error.message);
+            if (!response.ok) {
+                throw new Error(data.message || 'Could not retrieve teachers');
             }
+
+            setTeachers(
+                Array.isArray(data.teachers) ? data.teachers : []
+            );
+
+        } catch (error) {
+            console.error('Error retrieving teachers:', error);
+            alert(error.message);
+        } finally {
+            setLoading(false);
         }
+    }
 
+    useEffect(() => {
         fetchTeachers();
-
     }, []);
 
-    // POST and PUT: Register or update teacher
+    // Update an existing teacher
     async function handleSubmit(event) {
         event.preventDefault();
+
+        if (editId === null) return;
 
         const teacherData = {
             name: teachername.trim(),
@@ -73,14 +76,17 @@ function Teachers() {
             phone: phone.trim()
         };
 
+        if (!teacherData.name || !teacherData.staff_id ||
+            !teacherData.subject || !teacherData.email) {
+            alert('Please complete all required fields.');
+            return;
+        }
+
         try {
+            setSaving(true);
 
-            const url = editId === null
-                ? API_URL
-                : `${API_URL}/${editId}`;
-
-            const response = await fetch(url, {
-                method: editId === null ? 'POST' : 'PUT',
+            const response = await fetch(`${API_URL}/${editId}`, {
+                method: 'PUT',
                 headers: getHeaders(true),
                 body: JSON.stringify(teacherData)
             });
@@ -88,43 +94,44 @@ function Teachers() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || 'Unable to save teacher');
+                throw new Error(data.message || 'Unable to update teacher');
             }
 
-            if (editId === null) {
-                setTeachers([...teachers, data.teacher]);
-                alert('Teacher registered successfully!');
-            } else {
-                setTeachers(
-                    teachers.map((teacher) =>
-                        teacher.id === editId ? data.teacher : teacher
-                    )
-                );
+            setTeachers(previousTeachers =>
+                previousTeachers.map(teacher =>
+                    teacher.id === editId ? data.teacher : teacher
+                )
+            );
 
-                alert('Teacher updated successfully!');
-                setEditId(null);
-            }
-
-            setTeachername('');
-            setStaffId('');
-            setSubject('');
-            setEmail('');
-            setPhone('');
+            alert('Teacher details updated successfully!');
+            handleCancel();
 
         } catch (error) {
-            console.error('Error saving teacher:', error);
+            console.error('Error updating teacher:', error);
             alert(error.message);
+        } finally {
+            setSaving(false);
         }
     }
 
-    // Load teacher details into the form
+    // Load teacher details into the edit form
     function handleEdit(teacher) {
         setTeachername(teacher.name || '');
         setStaffId(teacher.staff_id || '');
-        setSubject(teacher.subject || '');
+
+        const teacherSubjects = Array.isArray(teacher.subjects)
+            ? teacher.subjects.join(', ')
+            : teacher.subject || '';
+
+        setSubject(teacherSubjects);
         setEmail(teacher.email || '');
         setPhone(teacher.phone || '');
         setEditId(teacher.id);
+
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
     }
 
     // Cancel editing
@@ -137,12 +144,13 @@ function Teachers() {
         setEditId(null);
     }
 
-    // DELETE: Remove teacher from MySQL
+    // Delete a teacher who has no linked records
     async function handleDelete(id) {
+        const confirmed = window.confirm(
+            'Are you sure you want to delete this teacher record?'
+        );
 
-        if (!window.confirm('Are you sure you want to delete this teacher?')) {
-            return;
-        }
+        if (!confirmed) return;
 
         try {
             const response = await fetch(`${API_URL}/${id}`, {
@@ -156,140 +164,217 @@ function Teachers() {
                 throw new Error(data.message || 'Unable to delete teacher');
             }
 
-            setTeachers(
-                teachers.filter((teacher) => teacher.id !== id)
+            setTeachers(previousTeachers =>
+                previousTeachers.filter(teacher => teacher.id !== id)
             );
+
+            if (editId === id) {
+                handleCancel();
+            }
 
             alert('Teacher deleted successfully!');
 
         } catch (error) {
             console.error('Error deleting teacher:', error);
-            alert(error.message);
+
+            const linkedRecords = error.linkedRecords;
+
+            if (Array.isArray(linkedRecords) && linkedRecords.length) {
+                alert(
+                    `${error.message}\nLinked records: ${linkedRecords.join(', ')}`
+                );
+            } else {
+                alert(error.message);
+            }
         }
     }
 
-    // SEARCH: Filter teachers
-    const filteredTeachers = teachers.filter((teacher) => {
-
+    // Search teachers
+    const filteredTeachers = teachers.filter(teacher => {
         const searchText = search.toLowerCase();
+
+        const subjects = Array.isArray(teacher.subjects)
+            ? teacher.subjects.join(', ')
+            : teacher.subject || '';
 
         return (
             (teacher.name || '').toLowerCase().includes(searchText) ||
             (teacher.staff_id || '').toLowerCase().includes(searchText) ||
-            (teacher.subject || '').toLowerCase().includes(searchText) ||
-            (teacher.email || '').toLowerCase().includes(searchText)
+            subjects.toLowerCase().includes(searchText) ||
+            (teacher.email || '').toLowerCase().includes(searchText) ||
+            (teacher.account_status || '').toLowerCase().includes(searchText)
         );
-
     });
+
+    function getStatusLabel(status) {
+        if (!status || status === 'legacy') {
+            return 'Existing Record';
+        }
+
+        return status.charAt(0).toUpperCase() + status.slice(1);
+    }
 
     return (
         <section className="cat3">
 
-            <h2>Teacher Registration</h2>
+            <h2>Teacher Management</h2>
 
-            <form onSubmit={handleSubmit}>
+            <p>
+                View and manage teacher records and their registered subjects.
+                New teachers must register through the teacher registration page.
+            </p>
 
-                <label>Teacher Name</label>
+            {editId !== null && (
+                <div className="catteacher1">
 
-                <input
-                    type="text"
-                    placeholder="Enter teacher name"
-                    value={teachername}
-                    onChange={(event) => setTeachername(event.target.value)}
-                    required
-                />
+                    <h3>Edit Teacher Details</h3>
 
-                <label>Staff ID</label>
+                    <form onSubmit={handleSubmit}>
 
-                <input
-                    type="text"
-                    placeholder="Enter staff ID"
-                    value={staffId}
-                    onChange={(event) => setStaffId(event.target.value)}
-                    required
-                />
+                        <label>Teacher Name</label>
 
-                <label>Subject</label>
+                        <input
+                            type="text"
+                            placeholder="Enter teacher name"
+                            value={teachername}
+                            onChange={event => setTeachername(event.target.value)}
+                            required
+                        />
 
-                <input
-                    type="text"
-                    placeholder="Enter subject taught"
-                    value={subject}
-                    onChange={(event) => setSubject(event.target.value)}
-                    required
-                />
+                        <label>Staff ID</label>
 
-                <label>Email Address</label>
+                        <input
+                            type="text"
+                            placeholder="Enter staff ID"
+                            value={staffId}
+                            onChange={event => setStaffId(event.target.value)}
+                            required
+                        />
 
-                <input
-                    type="email"
-                    placeholder="Enter teacher email"
-                    value={email}
-                    onChange={(event) => setEmail(event.target.value)}
-                    required
-                />
+                        <label>Subjects</label>
 
-                <label>Phone Number</label>
+                        <input
+                            type="text"
+                            placeholder="e.g. Mathematics, Physics, Chemistry"
+                            value={subject}
+                            onChange={event => setSubject(event.target.value)}
+                            required
+                        />
 
-                <input
-                    type="tel"
-                    placeholder="Enter phone number"
-                    value={phone}
-                    onChange={(event) => setPhone(event.target.value)}
-                />
+                        <small>
+                            Separate multiple subjects with commas.
+                        </small>
 
-                <button type="submit">
-                    {editId === null ? 'Register Teacher' : 'Update Teacher'}
-                </button>
+                        <label>Email Address</label>
 
-                {editId !== null && (
-                    <button type="button" onClick={handleCancel}>
-                        Cancel Edit
-                    </button>
-                )}
+                        <input
+                            type="email"
+                            placeholder="Enter teacher email"
+                            value={email}
+                            onChange={event => setEmail(event.target.value)}
+                            required
+                        />
 
-            </form>
+                        <label>Phone Number</label>
+
+                        <input
+                            type="tel"
+                            placeholder="Enter phone number"
+                            value={phone}
+                            onChange={event => setPhone(event.target.value)}
+                        />
+
+                        <button type="submit" disabled={saving}>
+                            {saving ? 'Saving...' : 'Update Teacher'}
+                        </button>
+
+                        <button type="button" onClick={handleCancel}>
+                            Cancel
+                        </button>
+
+                    </form>
+                </div>
+            )}
 
             <h2>Registered Teachers</h2>
 
             <input
                 type="text"
-                placeholder="Search by name, staff ID, subject or email"
+                placeholder="Search by name, staff ID, subject, email or status"
                 value={search}
-                onChange={(event) => setSearch(event.target.value)}
+                onChange={event => setSearch(event.target.value)}
             />
 
-            <div className="catteacher">
+            {loading ? (
+                <p>Loading teachers...</p>
+            ) : (
+                <div className="catteacher">
 
-                {filteredTeachers.map((teacher) => (
-                    <div className="catteacher1" key={teacher.id}>
+                    {filteredTeachers.map(teacher => {
 
-                        <p>Teacher Name: {teacher.name}</p>
+                        const subjects = Array.isArray(teacher.subjects)
+                            ? teacher.subjects
+                            : (teacher.subject || '')
+                                .split(',')
+                                .map(item => item.trim())
+                                .filter(Boolean);
 
-                        <p>Staff ID: {teacher.staff_id || 'Not provided'}</p>
+                        return (
+                            <div className="catteacher1" key={teacher.id}>
 
-                        <p>Subject: {teacher.subject}</p>
+                                <h3>{teacher.name}</h3>
 
-                        <p>Email: {teacher.email}</p>
+                                <p>
+                                    <strong>Staff ID:</strong>{' '}
+                                    {teacher.staff_id || 'Not provided'}
+                                </p>
 
-                        <p>Phone: {teacher.phone || 'Not provided'}</p>
+                                <p>
+                                    <strong>Subjects:</strong>{' '}
+                                    {subjects.length
+                                        ? subjects.join(', ')
+                                        : 'Not provided'}
+                                </p>
 
-                        <button onClick={() => handleEdit(teacher)}>
-                            Edit
-                        </button>
+                                <p>
+                                    <strong>Email:</strong>{' '}
+                                    {teacher.email || 'Not provided'}
+                                </p>
 
-                        <button onClick={() => handleDelete(teacher.id)}>
-                            Delete
-                        </button>
+                                <p>
+                                    <strong>Phone:</strong>{' '}
+                                    {teacher.phone || 'Not provided'}
+                                </p>
 
-                    </div>
-                ))}
+                                <p>
+                                    <strong>Account Status:</strong>{' '}
+                                    {getStatusLabel(teacher.account_status)}
+                                </p>
 
-                {filteredTeachers.length === 0 && (
-                    <p>No teachers found.</p>
-                )}
+                                <button
+                                    type="button"
+                                    onClick={() => handleEdit(teacher)}
+                                >
+                                    Edit
+                                </button>
 
-            </div>
+                                <button
+                                    type="button"
+                                    onClick={() => handleDelete(teacher.id)}
+                                >
+                                    Delete
+                                </button>
+
+                            </div>
+                        );
+                    })}
+
+                    {filteredTeachers.length === 0 && (
+                        <p>No teachers found.</p>
+                    )}
+
+                </div>
+            )}
 
         </section>
     );

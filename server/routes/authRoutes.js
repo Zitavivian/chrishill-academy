@@ -8,23 +8,35 @@ const db = require('../config/db');
 
 require('dotenv').config();
 
+const SCHOOL_CLASSES = [
+    'JSS 1',
+    'JSS 2',
+    'JSS 3',
+    'SS 1',
+    'SS 2',
+    'SS 3'
+];
 
 // ======================================
-// ACTIVATE STUDENT OR TEACHER ACCOUNT
+// REGISTER STUDENT, TEACHER OR STAFF
 // ======================================
 
 router.post('/activate', async (req, res) => {
+    let connection;
+
     try {
         const {
             fullname,
             email,
             password,
             role,
-            admission_number,
-            staff_id
+            studentclass,
+            department,
+            position,
+            subject,
+            phone
         } = req.body;
 
-        // CHECK REQUIRED FIELDS
         if (
             typeof fullname !== 'string' ||
             typeof email !== 'string' ||
@@ -38,15 +50,20 @@ router.post('/activate', async (req, res) => {
             });
         }
 
-        // ONLY STUDENTS AND TEACHERS CAN ACTIVATE ACCOUNTS
-        if (!['student', 'teacher'].includes(role)) {
+        if (!['student', 'teacher', 'staff'].includes(role)) {
             return res.status(403).json({
-                message: 'Only student and teacher accounts can be activated here.'
+                message: 'Invalid registration category.'
             });
         }
 
         const cleanName = fullname.trim();
         const cleanEmail = email.trim().toLowerCase();
+
+        if (cleanName.length > 100) {
+            return res.status(400).json({
+                message: 'Full name must not exceed 100 characters.'
+            });
+        }
 
         if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
             return res.status(400).json({
@@ -60,165 +77,244 @@ router.post('/activate', async (req, res) => {
             });
         }
 
-        // CHECK WHETHER EMAIL ALREADY HAS AN ACCOUNT
-        const [existingUser] = await db.query(
+        // ======================================
+        // VALIDATE STUDENT CLASS
+        // ======================================
+
+        let cleanStudentClass = null;
+
+        if (role === 'student') {
+            if (
+                typeof studentclass !== 'string' ||
+                !SCHOOL_CLASSES.includes(studentclass.trim())
+            ) {
+                return res.status(400).json({
+                    message: 'Please select a valid school class.'
+                });
+            }
+
+            cleanStudentClass = studentclass.trim();
+        }
+
+        // ======================================
+        // VALIDATE TEACHER SUBJECTS
+        // ======================================
+
+        let teacherSubjects = [];
+
+        if (role === 'teacher') {
+            if (typeof subject !== 'string' || !subject.trim()) {
+                return res.status(400).json({
+                    message: 'Please enter at least one teaching subject.'
+                });
+            }
+
+            teacherSubjects = [
+                ...new Set(
+                    subject
+                        .split(',')
+                        .map(item => item.trim().replace(/\s+/g, ' '))
+                        .filter(Boolean)
+                )
+            ];
+
+            if (
+                !teacherSubjects.length ||
+                teacherSubjects.some(item => item.length > 100)
+            ) {
+                return res.status(400).json({
+                    message: 'Please enter valid teaching subjects.'
+                });
+            }
+        }
+
+        // ======================================
+        // VALIDATE STAFF POSITION
+        // ======================================
+
+        if (
+            role === 'staff' &&
+            (typeof position !== 'string' || !position.trim())
+        ) {
+            return res.status(400).json({
+                message: 'Please enter your staff position.'
+            });
+        }
+
+        const hashedPassword = await bcrypt.hash(password, 12);
+
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+
+        const [existingUsers] = await connection.query(
             'SELECT id FROM users WHERE email = ?',
             [cleanEmail]
         );
 
-        if (existingUser.length > 0) {
+        if (existingUsers.length) {
+            await connection.rollback();
+
             return res.status(409).json({
                 message: 'An account with this email already exists.'
             });
         }
 
-        let schoolRecord;
-        let linkedId;
+        let studentId = null;
+        let teacherId = null;
+        let staffRecordId = null;
+        let generatedId = null;
 
         // ======================================
-        // VERIFY STUDENT DETAILS
+        // STUDENT SELF-REGISTRATION
         // ======================================
 
         if (role === 'student') {
-
-            if (
-                typeof admission_number !== 'string' ||
-                !admission_number.trim()
-            ) {
-                return res.status(400).json({
-                    message: 'Please enter your admission number.'
-                });
-            }
-
-            const [students] = await db.query(
-                `SELECT id, name, email
-                 FROM students
-                 WHERE admission_number = ?
-                 AND LOWER(TRIM(email)) = ?
-                 AND LOWER(TRIM(name)) = LOWER(?)`,
+            const [studentResult] = await connection.query(
+                `INSERT INTO students
+                (name, studentclass, email)
+                VALUES (?, ?, ?)`,
                 [
-                    admission_number.trim(),
-                    cleanEmail,
-                    cleanName
+                    cleanName,
+                    cleanStudentClass,
+                    cleanEmail
                 ]
             );
 
-            if (students.length === 0) {
-                return res.status(403).json({
-                    message: 'Student details could not be verified. Please check your details with the school administrator.'
-                });
-            }
+            studentId = studentResult.insertId;
 
-            schoolRecord = students[0];
-            linkedId = schoolRecord.id;
+            generatedId = `CHR-STU-${String(studentId).padStart(5, '0')}`;
+
+            await connection.query(
+                'UPDATE students SET admission_number = ? WHERE id = ?',
+                [generatedId, studentId]
+            );
         }
 
         // ======================================
-        // VERIFY TEACHER DETAILS
+        // TEACHER SELF-REGISTRATION
         // ======================================
 
         if (role === 'teacher') {
-
-            if (
-                typeof staff_id !== 'string' ||
-                !staff_id.trim()
-            ) {
-                return res.status(400).json({
-                    message: 'Please enter your staff ID.'
-                });
-            }
-
-            const [teachers] = await db.query(
-                `SELECT id, name, email
-                 FROM teachers
-                 WHERE staff_id = ?
-                 AND LOWER(TRIM(email)) = ?
-                 AND LOWER(TRIM(name)) = LOWER(?)`,
+            const [teacherResult] = await connection.query(
+                `INSERT INTO teachers
+                (name, subject, email, phone)
+                VALUES (?, ?, ?, ?)`,
                 [
-                    staff_id.trim(),
+                    cleanName,
+                    teacherSubjects[0],
                     cleanEmail,
-                    cleanName
+                    phone || null
                 ]
             );
 
-            if (teachers.length === 0) {
-                return res.status(403).json({
-                    message: 'Teacher details could not be verified. Please check your details with the school administrator.'
-                });
+            teacherId = teacherResult.insertId;
+
+            generatedId = `CHR-TCH-${String(teacherId).padStart(5, '0')}`;
+
+            await connection.query(
+                'UPDATE teachers SET staff_id = ? WHERE id = ?',
+                [generatedId, teacherId]
+            );
+
+            for (const teacherSubject of teacherSubjects) {
+                await connection.query(
+                    `INSERT INTO teacher_subjects
+                    (teacher_id, subject)
+                    VALUES (?, ?)`,
+                    [teacherId, teacherSubject]
+                );
             }
-
-            schoolRecord = teachers[0];
-            linkedId = schoolRecord.id;
         }
 
         // ======================================
-        // CHECK WHETHER SCHOOL RECORD IS ALREADY LINKED
+        // NON-TEACHING STAFF SELF-REGISTRATION
         // ======================================
 
-        const linkColumn = role === 'student'
-            ? 'student_id'
-            : 'teacher_id';
+        if (role === 'staff') {
+            const [staffResult] = await connection.query(
+                `INSERT INTO staff
+                (name, staff_id, department, position, email, phone)
+                VALUES (?, ?, ?, ?, ?, ?)`,
+                [
+                    cleanName,
+                    `TEMP-${Date.now()}-${Math.floor(Math.random() * 10000)}`,
+                    department || null,
+                    position.trim(),
+                    cleanEmail,
+                    phone || null
+                ]
+            );
 
-        const [linkedAccounts] = await db.query(
-            `SELECT id FROM users WHERE ${linkColumn} = ?`,
-            [linkedId]
-        );
+            staffRecordId = staffResult.insertId;
 
-        if (linkedAccounts.length > 0) {
-            return res.status(409).json({
-                message: 'An account has already been activated for this school record. Please contact the school administrator.'
-            });
+            generatedId = `CHR-STF-${String(staffRecordId).padStart(5, '0')}`;
+
+            await connection.query(
+                'UPDATE staff SET staff_id = ? WHERE id = ?',
+                [generatedId, staffRecordId]
+            );
         }
 
         // ======================================
-        // HASH PASSWORD
+        // CREATE PENDING LOGIN ACCOUNT
         // ======================================
 
-        const hashedPassword = await bcrypt.hash(password, 12);
-
-        const studentId = role === 'student' ? linkedId : null;
-        const teacherId = role === 'teacher' ? linkedId : null;
-
-        // ======================================
-        // CREATE ACCOUNT AS PENDING
-        // ADMIN MUST APPROVE BEFORE LOGIN
-        // ======================================
-
-        const [result] = await db.query(
+        await connection.query(
             `INSERT INTO users
-             (fullname, email, password, role, student_id, teacher_id, account_status)
-             VALUES (?, ?, ?, ?, ?, ?, 'pending')`,
+            (
+                fullname,
+                email,
+                password,
+                role,
+                student_id,
+                teacher_id,
+                staff_record_id,
+                account_status
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, 'pending')`,
             [
-                schoolRecord.name,
+                cleanName,
                 cleanEmail,
                 hashedPassword,
                 role,
                 studentId,
-                teacherId
+                teacherId,
+                staffRecordId
             ]
         );
 
-        res.status(201).json({
-            message: 'Account activation request submitted successfully. Please wait for administrator approval before logging in.',
-            userId: result.insertId,
-            account_status: 'pending'
+        await connection.commit();
+
+        return res.status(201).json({
+            message: 'Registration successful. Your account is awaiting administrator approval.',
+            account_status: 'pending',
+            generated_id: generatedId,
+            studentclass: cleanStudentClass
         });
 
     } catch (error) {
-        console.error('Account activation error:', error);
+        if (connection) {
+            await connection.rollback();
+        }
+
+        console.error('Registration error:', error);
 
         if (error.code === 'ER_DUP_ENTRY') {
             return res.status(409).json({
-                message: 'An account already exists with these details.'
+                message: 'An account with these details already exists.'
             });
         }
 
-        res.status(500).json({
-            message: 'Unable to activate account. Please try again.'
+        return res.status(500).json({
+            message: 'Unable to complete registration.'
         });
+
+    } finally {
+        if (connection) {
+            connection.release();
+        }
     }
 });
-
 
 // ======================================
 // USER LOGIN
@@ -246,7 +342,7 @@ router.post('/login', async (req, res) => {
             [cleanEmail]
         );
 
-        if (users.length === 0) {
+        if (!users.length) {
             return res.status(401).json({
                 message: 'Invalid email or password.'
             });
@@ -254,7 +350,6 @@ router.post('/login', async (req, res) => {
 
         const user = users[0];
 
-        // CHECK PASSWORD
         const passwordMatch = await bcrypt.compare(
             password,
             user.password
@@ -266,31 +361,29 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        // CHECK ACCOUNT STATUS
         if (user.account_status !== 'approved') {
             return res.status(403).json({
-                message: 'Your account is awaiting administrator approval or is not active. Please contact the school administrator.'
+                message: 'Your account is awaiting administrator approval or is not active.'
             });
         }
 
-        // CHECK JWT SECRET
         if (!process.env.JWT_SECRET) {
             throw new Error('JWT_SECRET is not configured.');
         }
 
-        // CREATE LOGIN TOKEN
         const token = jwt.sign(
             {
                 id: user.id,
                 role: user.role,
                 studentId: user.student_id,
-                teacherId: user.teacher_id
+                teacherId: user.teacher_id,
+                staffRecordId: user.staff_record_id
             },
             process.env.JWT_SECRET,
             { expiresIn: '1h' }
         );
 
-        res.json({
+        return res.json({
             message: 'Login successful.',
             token,
             user: {
@@ -304,11 +397,10 @@ router.post('/login', async (req, res) => {
     } catch (error) {
         console.error('Login error:', error);
 
-        res.status(500).json({
+        return res.status(500).json({
             message: 'Unable to log in.'
         });
     }
 });
-
 
 module.exports = router;

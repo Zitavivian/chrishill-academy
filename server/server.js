@@ -6,6 +6,7 @@ require('dotenv').config();
 const apiRoutes = require('./routes/apiRoutes');
 const authRoutes = require('./routes/authRoutes');
 const portalRoutes = require('./routes/portalRoutes');
+const teacherRoutes = require('./routes/teacherRoutes');
 
 const app = express();
 
@@ -33,16 +34,22 @@ app.get('/api', (req, res) => {
 app.use('/api/auth', authRoutes);
 
 // ======================================
-// SCHOOL API ROUTES
-// ======================================
-
-app.use('/api', apiRoutes);
-
-// ======================================
-// STUDENT AND TEACHER PORTAL ROUTES
+// STUDENT, TEACHER AND STAFF PORTALS
 // ======================================
 
 app.use('/api/portal', portalRoutes);
+
+// ======================================
+// TEACHER MANAGEMENT ROUTES
+// ======================================
+
+app.use('/api/teacher', teacherRoutes);
+
+// ======================================
+// ADMIN SCHOOL MANAGEMENT ROUTES
+// ======================================
+
+app.use('/api', apiRoutes);
 
 // ======================================
 // START SERVER

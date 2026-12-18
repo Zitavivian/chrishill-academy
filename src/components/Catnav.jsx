@@ -41,18 +41,43 @@ function Catnav() {
                 {menuOpen ? '✕ Close Menu' : '☰ Menu'}
             </button>
 
-            <Link to="/" onClick={closeMenu}>Home</Link>
-            <Link to="/students" onClick={closeMenu}>Students</Link>
-            <Link to="/teachers" onClick={closeMenu}>Teachers</Link>
-            <Link to="/classes" onClick={closeMenu}>Classes</Link>
-            <Link to="/results" onClick={closeMenu}>Results</Link>
-            <Link to="/attendance" onClick={closeMenu}>Attendance</Link>
-            <Link to="/fees" onClick={closeMenu}>Fees</Link>
-            <Link to="/timetable" onClick={closeMenu}>Timetable</Link>
+            {/* ADMIN NAVIGATION */}
 
             {user?.role === 'admin' && (
-                <Link to="/admin-approvals" onClick={closeMenu}>
-                    Admin Approvals
+                <>
+                    <Link to="/" onClick={closeMenu}>Dashboard</Link>
+                    <Link to="/classes" onClick={closeMenu}>Classes</Link>
+                    <Link to="/results" onClick={closeMenu}>Results</Link>
+                    <Link to="/attendance" onClick={closeMenu}>Attendance</Link>
+                    <Link to="/fees" onClick={closeMenu}>Fees</Link>
+                    <Link to="/timetable" onClick={closeMenu}>Timetable</Link>
+                    <Link to="/admin-approvals" onClick={closeMenu}>
+                        Admin Approvals
+                    </Link>
+                </>
+            )}
+
+            {/* STUDENT NAVIGATION */}
+
+            {user?.role === 'student' && (
+                <Link to="/student-dashboard" onClick={closeMenu}>
+                    My Dashboard
+                </Link>
+            )}
+
+            {/* TEACHER NAVIGATION */}
+
+            {user?.role === 'teacher' && (
+                <Link to="/teacher-dashboard" onClick={closeMenu}>
+                    My Dashboard
+                </Link>
+            )}
+
+            {/* NON-TEACHING STAFF NAVIGATION */}
+
+            {user?.role === 'staff' && (
+                <Link to="/staff-dashboard" onClick={closeMenu}>
+                    My Dashboard
                 </Link>
             )}
 

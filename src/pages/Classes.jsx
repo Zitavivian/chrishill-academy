@@ -3,18 +3,22 @@ import { useState, useEffect } from 'react';
 import API_BASE_URL from '../api';
 
 function Classes() {
-
     const API_URL = `${API_BASE_URL}/api/classes`;
+    const TEACHERS_URL = `${API_BASE_URL}/api/teachers`;
 
     const [classname, setClassname] = useState('');
     const [classteacher, setClassteacher] = useState('');
 
     const [classes, setClasses] = useState([]);
+    const [teachers, setTeachers] = useState([]);
 
     const [editId, setEditId] = useState(null);
     const [search, setSearch] = useState('');
 
-    // LOGIN TOKEN
+    const [loading, setLoading] = useState(false);
+    const [teacherLoading, setTeacherLoading] = useState(true);
+    const [showForm, setShowForm] = useState(true);
+
     function getHeaders(includeContentType = false) {
         const token = sessionStorage.getItem('token');
 
@@ -29,9 +33,42 @@ function Classes() {
         return headers;
     }
 
-    // GET: Retrieve classes from MySQL
-    useEffect(() => {
+    const availableTeachers = teachers.filter(teacher =>
+        teacher.account_status === 'approved' ||
+        teacher.account_status === 'legacy'
+    );
 
+    useEffect(() => {
+        async function fetchTeachers() {
+            try {
+                const response = await fetch(TEACHERS_URL, {
+                    headers: getHeaders()
+                });
+
+                const data = await response.json();
+
+                if (!response.ok) {
+                    throw new Error(
+                        data.message || 'Could not retrieve teachers.'
+                    );
+                }
+
+                setTeachers(
+                    Array.isArray(data.teachers) ? data.teachers : []
+                );
+
+            } catch (error) {
+                console.error('Error retrieving teachers:', error);
+                alert(error.message);
+            } finally {
+                setTeacherLoading(false);
+            }
+        }
+
+        fetchTeachers();
+    }, []);
+
+    useEffect(() => {
         async function fetchClasses() {
             try {
                 const response = await fetch(API_URL, {
@@ -41,7 +78,9 @@ function Classes() {
                 const data = await response.json();
 
                 if (!response.ok) {
-                    throw new Error(data.message || 'Could not retrieve classes');
+                    throw new Error(
+                        data.message || 'Could not retrieve classes.'
+                    );
                 }
 
                 setClasses(
@@ -55,20 +94,39 @@ function Classes() {
         }
 
         fetchClasses();
-
     }, []);
 
-    // POST and PUT: Add or update a class
     async function handleSubmit(event) {
         event.preventDefault();
 
+        if (!classname.trim() || !classteacher.trim()) {
+            alert('Please enter a class name and select a class teacher.');
+            return;
+        }
+
+        const selectedTeacher = availableTeachers.find(
+            teacher => teacher.name === classteacher
+        );
+
+        const existingAssignment = editId !== null &&
+            classes.some(schoolclass =>
+                schoolclass.id === editId &&
+                schoolclass.teacher === classteacher
+            );
+
+        if (!selectedTeacher && !existingAssignment) {
+            alert('Please select an approved teacher.');
+            return;
+        }
+
         const classData = {
-            name: classname,
+            name: classname.trim(),
             teacher: classteacher
         };
 
-        try {
+        setLoading(true);
 
+        try {
             const url = editId === null
                 ? API_URL
                 : `${API_URL}/${editId}`;
@@ -82,18 +140,22 @@ function Classes() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || 'Unable to save class');
+                throw new Error(
+                    data.message || 'Unable to save class.'
+                );
             }
 
             if (editId === null) {
+                setClasses(previousClasses => [
+                    ...previousClasses,
+                    data.schoolclass
+                ]);
 
-                setClasses([...classes, data.schoolclass]);
                 alert('Class registered successfully!');
 
             } else {
-
-                setClasses(
-                    classes.map((schoolclass) =>
+                setClasses(previousClasses =>
+                    previousClasses.map(schoolclass =>
                         schoolclass.id === editId
                             ? data.schoolclass
                             : schoolclass
@@ -101,34 +163,43 @@ function Classes() {
                 );
 
                 alert('Class updated successfully!');
-                setEditId(null);
             }
 
-            setClassname('');
-            setClassteacher('');
+            clearForm();
+            setShowForm(false);
 
         } catch (error) {
             console.error('Error saving class:', error);
             alert(error.message);
+        } finally {
+            setLoading(false);
         }
     }
 
-    // Load class details into the form
-    function handleEdit(schoolclass) {
-        setClassname(schoolclass.name);
-        setClassteacher(schoolclass.teacher);
-        setEditId(schoolclass.id);
+    function clearForm() {
+        setClassname('');
+        setClassteacher('');
+        setEditId(null);
     }
 
-    // DELETE: Remove a class from MySQL
-    async function handleDelete(id) {
+    function handleEdit(schoolclass) {
+        setClassname(schoolclass.name || '');
+        setClassteacher(schoolclass.teacher || '');
+        setEditId(schoolclass.id);
+        setShowForm(true);
 
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth'
+        });
+    }
+
+    async function handleDelete(id) {
         if (!window.confirm('Are you sure you want to delete this class?')) {
             return;
         }
 
         try {
-
             const response = await fetch(`${API_URL}/${id}`, {
                 method: 'DELETE',
                 headers: getHeaders()
@@ -137,14 +208,22 @@ function Classes() {
             const data = await response.json();
 
             if (!response.ok) {
-                throw new Error(data.message || 'Unable to delete class');
+                throw new Error(
+                    data.message || 'Unable to delete class.'
+                );
             }
 
-            setClasses(
-                classes.filter((schoolclass) => schoolclass.id !== id)
+            setClasses(previousClasses =>
+                previousClasses.filter(schoolclass =>
+                    schoolclass.id !== id
+                )
             );
 
             alert('Class deleted successfully!');
+
+            if (editId === id) {
+                clearForm();
+            }
 
         } catch (error) {
             console.error('Error deleting class:', error);
@@ -152,80 +231,302 @@ function Classes() {
         }
     }
 
-    // SEARCH: Filter classes
-    const filteredClasses = classes.filter((schoolclass) => {
+    const filteredClasses = classes.filter(schoolclass => {
+        const searchText = search.toLowerCase();
 
         return (
-            (schoolclass.name || '').toLowerCase().includes(search.toLowerCase()) ||
-            (schoolclass.teacher || '').toLowerCase().includes(search.toLowerCase())
+            (schoolclass.name || '').toLowerCase().includes(searchText) ||
+            (schoolclass.teacher || '').toLowerCase().includes(searchText)
         );
-
     });
 
     return (
-        <section className="cat4">
+        <section className="cat4 catmodernpage catclassespage">
 
-            <h2>Class Registration</h2>
+            <div className="catmodernheader">
+                <div>
+                    <span className="catmoderneyebrow">
+                        ACADEMIC MANAGEMENT
+                    </span>
 
-            <form onSubmit={handleSubmit}>
+                    <h2>Classes Management</h2>
 
-                <label>Class Name</label>
+                    <p>
+                        Organise school classes and assign approved teachers
+                        to each class.
+                    </p>
+                </div>
 
-                <input
-                    type="text"
-                    placeholder="Enter class name"
-                    value={classname}
-                    onChange={(event) => setClassname(event.target.value)}
-                    required
-                />
+                <div className="catmodernheadericon">🏫</div>
+            </div>
 
-                <label>Class Teacher</label>
+            <div className="catmodernstats">
+                <div className="catmodernstatcard">
+                    <span className="catmodernstaticon">📚</span>
+                    <div>
+                        <small>Total Classes</small>
+                        <h3>{classes.length}</h3>
+                    </div>
+                </div>
 
-                <input
-                    type="text"
-                    placeholder="Enter class teacher"
-                    value={classteacher}
-                    onChange={(event) => setClassteacher(event.target.value)}
-                    required
-                />
+                <div className="catmodernstatcard">
+                    <span className="catmodernstaticon">👩‍🏫</span>
+                    <div>
+                        <small>Available Teachers</small>
+                        <h3>{availableTeachers.length}</h3>
+                    </div>
+                </div>
 
-                <button type="submit">
-                    {editId === null ? 'Add Class' : 'Update Class'}
-                </button>
+                <div className="catmodernstatcard">
+                    <span className="catmodernstaticon">🔎</span>
+                    <div>
+                        <small>Search Results</small>
+                        <h3>{filteredClasses.length}</h3>
+                    </div>
+                </div>
+            </div>
 
-            </form>
+            <div className="catmodernpanel">
 
-            <h2>Registered Classes</h2>
+                <div className="catmodernpanelheading">
+                    <div>
+                        <span className="catmoderneyebrow">
+                            CLASS DETAILS
+                        </span>
 
-            <input
-                type="text"
-                placeholder="Search by class or teacher"
-                value={search}
-                onChange={(event) => setSearch(event.target.value)}
-            />
+                        <h3>
+                            {editId === null
+                                ? 'Register a New Class'
+                                : 'Update Class Details'}
+                        </h3>
 
-            <div className="catclass">
+                        <p>
+                            Enter the class information and assign a teacher.
+                        </p>
+                    </div>
 
-                {filteredClasses.map((schoolclass) => (
-                    <div className="catclass1" key={schoolclass.id}>
+                    <button
+                        type="button"
+                        className="catmodernoutlinebutton"
+                        onClick={() => {
+                            if (editId !== null) {
+                                clearForm();
+                            }
+                            setShowForm(!showForm);
+                        }}
+                    >
+                        {showForm ? 'Hide Form −' : 'Show Form +'}
+                    </button>
+                </div>
 
-                        <p>Class Name: {schoolclass.name}</p>
+                {showForm && (
+                    <form
+                        className="catmodernform"
+                        onSubmit={handleSubmit}
+                    >
+                        <div className="catmodernformgrid">
 
-                        <p>Class Teacher: {schoolclass.teacher}</p>
+                            <div className="catmodernfield">
+                                <label>Class Name</label>
 
-                        <button onClick={() => handleEdit(schoolclass)}>
-                            Edit
-                        </button>
+                                <input
+                                    type="text"
+                                    placeholder="Enter class name"
+                                    value={classname}
+                                    onChange={event =>
+                                        setClassname(event.target.value)
+                                    }
+                                    required
+                                />
 
-                        <button onClick={() => handleDelete(schoolclass.id)}>
-                            Delete
-                        </button>
+                                <small>
+                                    Enter the name of the school class.
+                                </small>
+                            </div>
+
+                            <div className="catmodernfield">
+                                <label>Class Teacher</label>
+
+                                <select
+                                    value={classteacher}
+                                    onChange={event =>
+                                        setClassteacher(event.target.value)
+                                    }
+                                    required
+                                    disabled={teacherLoading}
+                                >
+                                    <option value="">
+                                        {teacherLoading
+                                            ? 'Loading teachers...'
+                                            : 'Select a class teacher'}
+                                    </option>
+
+                                    {availableTeachers.map(teacher => (
+                                        <option
+                                            key={teacher.id}
+                                            value={teacher.name}
+                                        >
+                                            {teacher.name}
+                                            {teacher.subject
+                                                ? ` — ${teacher.subject}`
+                                                : ''}
+                                        </option>
+                                    ))}
+
+                                    {editId !== null &&
+                                        classteacher &&
+                                        !availableTeachers.some(
+                                            teacher =>
+                                                teacher.name === classteacher
+                                        ) && (
+                                            <option value={classteacher}>
+                                                {classteacher} (Existing assignment)
+                                            </option>
+                                        )}
+                                </select>
+
+                                <small>
+                                    Only approved teachers can be assigned.
+                                </small>
+                            </div>
+
+                        </div>
+
+                        {!teacherLoading &&
+                            availableTeachers.length === 0 && (
+                                <p className="catmodernnotice">
+                                    No approved teachers are available.
+                                    Approve teacher registrations before
+                                    assigning classes.
+                                </p>
+                            )}
+
+                        <div className="catmodernformactions">
+                            <button
+                                type="submit"
+                                className="catmodernprimarybutton"
+                                disabled={
+                                    loading ||
+                                    teacherLoading ||
+                                    availableTeachers.length === 0
+                                }
+                            >
+                                {loading
+                                    ? 'Saving...'
+                                    : editId === null
+                                        ? '+ Register Class'
+                                        : 'Save Changes'}
+                            </button>
+
+                            {editId !== null && (
+                                <button
+                                    type="button"
+                                    className="catmoderncancelbutton"
+                                    onClick={clearForm}
+                                >
+                                    Cancel Edit
+                                </button>
+                            )}
+                        </div>
+                    </form>
+                )}
+            </div>
+
+            <div className="catmodernpanel">
+
+                <div className="catmodernpanelheading">
+                    <div>
+                        <span className="catmoderneyebrow">
+                            SCHOOL RECORDS
+                        </span>
+
+                        <h3>Registered Classes</h3>
+
+                        <p>
+                            View, search, edit and manage your school classes.
+                        </p>
+                    </div>
+                </div>
+
+                <div className="catmodernsearch">
+                    <span>🔍</span>
+
+                    <input
+                        type="search"
+                        placeholder="Search by class name or teacher..."
+                        value={search}
+                        onChange={event => setSearch(event.target.value)}
+                    />
+                </div>
+
+                {filteredClasses.length > 0 ? (
+                    <div className="catmodernclassgrid">
+
+                        {filteredClasses.map(schoolclass => (
+                            <div
+                                className="catmodernclasscard"
+                                key={schoolclass.id}
+                            >
+                                <div className="catmodernclasscardtop">
+                                    <span className="catmodernclassicon">
+                                        🏫
+                                    </span>
+
+                                    <span className="catmodernclassbadge">
+                                        Registered
+                                    </span>
+                                </div>
+
+                                <h3>{schoolclass.name}</h3>
+
+                                <div className="catmodernteacherinfo">
+                                    <span>👩‍🏫</span>
+
+                                    <div>
+                                        <small>Class Teacher</small>
+                                        <strong>
+                                            {schoolclass.teacher}
+                                        </strong>
+                                    </div>
+                                </div>
+
+                                <div className="catmodernclassactions">
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleEdit(schoolclass)
+                                        }
+                                        className="catmoderneditbutton"
+                                    >
+                                        Edit Class
+                                    </button>
+
+                                    <button
+                                        type="button"
+                                        onClick={() =>
+                                            handleDelete(schoolclass.id)
+                                        }
+                                        className="catmoderndeletebutton"
+                                    >
+                                        Delete
+                                    </button>
+                                </div>
+                            </div>
+                        ))}
 
                     </div>
-                ))}
+                ) : (
+                    <div className="catmodernempty">
+                        <span>📚</span>
 
-                {filteredClasses.length === 0 && (
-                    <p>No classes found.</p>
+                        <h3>No Classes Found</h3>
+
+                        <p>
+                            {search
+                                ? 'Try another search term.'
+                                : 'Register your first class using the form above.'}
+                        </p>
+                    </div>
                 )}
 
             </div>
