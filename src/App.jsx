@@ -26,6 +26,8 @@ import Fees from './pages/Fees';
 import Timetable from './pages/Timetable';
 import Login from './pages/Login';
 import AdminApprovals from './pages/AdminApprovals';
+import Students from './pages/Students';
+import Teachers from './pages/Teachers';
 
 
 // GET LOGGED-IN USER
@@ -1014,6 +1016,82 @@ function App() {
                         <Route path="/" element={<RoleHome />} />
 
                         {/* ADMIN PAGES */}
+
+                                                {/* ADMIN PAGES */}
+
+                        {/* STUDENTS PAGE */}
+                        <Route
+                            path="/students"
+                            element={
+                                <RoleRoute allowedRoles={['admin']}>
+                                    <Students />
+                                </RoleRoute>
+                            }
+                        />
+
+                        {/* TEACHERS PAGE */}
+                        <Route
+                            path="/teachers"
+                            element={
+                                <RoleRoute allowedRoles={['admin']}>
+                                    <Teachers />
+                                </RoleRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/classes"
+                            element={
+                                <RoleRoute allowedRoles={['admin']}>
+                                    <Classes />
+                                </RoleRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/results"
+                            element={
+                                <RoleRoute allowedRoles={['admin']}>
+                                    <Results />
+                                </RoleRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/attendance"
+                            element={
+                                <RoleRoute allowedRoles={['admin']}>
+                                    <Attendance />
+                                </RoleRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/fees"
+                            element={
+                                <RoleRoute allowedRoles={['admin']}>
+                                    <Fees />
+                                </RoleRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/timetable"
+                            element={
+                                <RoleRoute allowedRoles={['admin']}>
+                                    <Timetable />
+                                </RoleRoute>
+                            }
+                        />
+
+                        <Route
+                            path="/admin-approvals"
+                            element={
+                                <RoleRoute allowedRoles={['admin']}>
+                                    <AdminApprovals />
+                                </RoleRoute>
+                            }
+                        />
                         <Route
                             path="/classes"
                             element={

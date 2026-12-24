@@ -46,6 +46,8 @@ function Catnav() {
             {user?.role === 'admin' && (
                 <>
                     <Link to="/" onClick={closeMenu}>Dashboard</Link>
+                    <Link to="/students" onClick={closeMenu}>Students</Link>
+                    <Link to="/teachers" onClick={closeMenu}>Teachers</Link>
                     <Link to="/classes" onClick={closeMenu}>Classes</Link>
                     <Link to="/results" onClick={closeMenu}>Results</Link>
                     <Link to="/attendance" onClick={closeMenu}>Attendance</Link>
