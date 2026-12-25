@@ -196,6 +196,142 @@ router.get('/students', async (req, res) => {
 
 
 // ======================================
+// UPDATE STUDENT DETAILS
+// ======================================
+
+router.put('/students/:id', async (req, res) => {
+    let connection;
+
+    try {
+        const studentId = Number(req.params.id);
+
+        const {
+            name,
+            studentclass,
+            admission_number,
+            email
+        } = req.body;
+
+        const cleanName = typeof name === 'string' ? name.trim() : '';
+        const cleanAdmissionNumber =
+            typeof admission_number === 'string'
+                ? admission_number.trim()
+                : '';
+        const cleanEmail =
+            typeof email === 'string'
+                ? email.trim().toLowerCase()
+                : '';
+
+        if (!Number.isInteger(studentId) || studentId < 1) {
+            return res.status(400).json({
+                message: 'Invalid student ID'
+            });
+        }
+
+        if (
+            !cleanName ||
+            !allowedClasses.includes(studentclass) ||
+            !cleanAdmissionNumber ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
+        ) {
+            return res.status(400).json({
+                message: 'Please provide a valid name, class, admission number and email'
+            });
+        }
+
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+
+        const [students] = await connection.execute(
+            `SELECT s.id, u.id AS user_id
+             FROM students s
+             INNER JOIN users u ON u.student_id = s.id
+             WHERE s.id = ?
+             AND u.role = 'student'
+             AND u.account_status = 'approved'
+             FOR UPDATE`,
+            [studentId]
+        );
+
+        if (!students.length) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                message: 'Approved student not found'
+            });
+        }
+
+        const userId = students[0].user_id;
+
+        const [duplicateEmails] = await connection.execute(
+            `SELECT id FROM users
+             WHERE email = ?
+             AND id != ?
+             LIMIT 1`,
+            [cleanEmail, userId]
+        );
+
+        if (duplicateEmails.length) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                message: 'This email address is already used by another account'
+            });
+        }
+
+        await connection.execute(
+            `UPDATE students
+             SET name = ?,
+                 studentclass = ?,
+                 admission_number = ?,
+                 email = ?
+             WHERE id = ?`,
+            [
+                cleanName,
+                studentclass,
+                cleanAdmissionNumber,
+                cleanEmail,
+                studentId
+            ]
+        );
+
+        await connection.execute(
+            `UPDATE users
+             SET fullname = ?,
+                 email = ?
+             WHERE id = ?`,
+            [cleanName, cleanEmail, userId]
+        );
+
+        const [updatedStudents] = await connection.execute(
+            'SELECT * FROM students WHERE id = ?',
+            [studentId]
+        );
+
+        await connection.commit();
+
+        res.json({
+            message: 'Student details updated successfully',
+            student: updatedStudents[0]
+        });
+
+    } catch (error) {
+        if (connection) await connection.rollback();
+
+        console.error('Update student error:', error.message);
+
+        res.status(500).json({
+            message: 'Unable to update student details'
+        });
+
+    } finally {
+        if (connection) connection.release();
+    }
+});
+
+
+
+// ======================================
 // TEACHERS MODULE
 // SELF-REGISTRATION ONLY
 // ======================================
@@ -266,6 +402,167 @@ router.get('/teachers', async (req, res) => {
         });
     }
 });
+
+
+// ======================================
+// UPDATE TEACHER DETAILS
+// ======================================
+
+router.put('/teachers/:id', async (req, res) => {
+    let connection;
+
+    try {
+        const teacherId = Number(req.params.id);
+
+        const {
+            name,
+            staff_id,
+            subject,
+            email,
+            phone
+        } = req.body;
+
+        const cleanName = typeof name === 'string' ? name.trim() : '';
+        const cleanStaffId =
+            typeof staff_id === 'string' ? staff_id.trim() : '';
+        const cleanEmail =
+            typeof email === 'string'
+                ? email.trim().toLowerCase()
+                : '';
+        const cleanPhone =
+            typeof phone === 'string' ? phone.trim() : '';
+
+        const subjects = cleanTeacherSubjects(subject);
+
+        if (!Number.isInteger(teacherId) || teacherId < 1) {
+            return res.status(400).json({
+                message: 'Invalid teacher ID'
+            });
+        }
+
+        if (
+            !cleanName ||
+            !cleanStaffId ||
+            subjects.length === 0 ||
+            !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail) ||
+            !cleanPhone
+        ) {
+            return res.status(400).json({
+                message: 'Please provide a valid name, staff ID, subject, email and phone number'
+            });
+        }
+
+        connection = await db.getConnection();
+        await connection.beginTransaction();
+
+        const [teachers] = await connection.execute(
+            `SELECT t.id, u.id AS user_id
+             FROM teachers t
+             INNER JOIN users u ON u.teacher_id = t.id
+             WHERE t.id = ?
+             AND u.role = 'teacher'
+             AND u.account_status = 'approved'
+             FOR UPDATE`,
+            [teacherId]
+        );
+
+        if (!teachers.length) {
+            await connection.rollback();
+
+            return res.status(404).json({
+                message: 'Approved teacher not found'
+            });
+        }
+
+        const userId = teachers[0].user_id;
+
+        const [duplicateEmails] = await connection.execute(
+            `SELECT id FROM users
+             WHERE email = ?
+             AND id != ?
+             LIMIT 1`,
+            [cleanEmail, userId]
+        );
+
+        if (duplicateEmails.length) {
+            await connection.rollback();
+
+            return res.status(409).json({
+                message: 'This email address is already used by another account'
+            });
+        }
+
+        await connection.execute(
+            `UPDATE teachers
+             SET name = ?,
+                 staff_id = ?,
+                 subject = ?,
+                 email = ?,
+                 phone = ?
+             WHERE id = ?`,
+            [
+                cleanName,
+                cleanStaffId,
+                subjects[0],
+                cleanEmail,
+                cleanPhone,
+                teacherId
+            ]
+        );
+
+        // Keep the teacher's complete subject list synchronized.
+        await connection.execute(
+            'DELETE FROM teacher_subjects WHERE teacher_id = ?',
+            [teacherId]
+        );
+
+        for (const teacherSubject of subjects) {
+            await connection.execute(
+                `INSERT INTO teacher_subjects
+                 (teacher_id, subject)
+                 VALUES (?, ?)`,
+                [teacherId, teacherSubject]
+            );
+        }
+
+        await connection.execute(
+            `UPDATE users
+             SET fullname = ?,
+                 email = ?
+             WHERE id = ?`,
+            [cleanName, cleanEmail, userId]
+        );
+
+        const [updatedTeachers] = await connection.execute(
+            'SELECT * FROM teachers WHERE id = ?',
+            [teacherId]
+        );
+
+        await connection.commit();
+
+        res.json({
+            message: 'Teacher details updated successfully',
+            teacher: {
+                ...updatedTeachers[0],
+                subjects,
+                subject: subjects.join(', ')
+            }
+        });
+
+    } catch (error) {
+        if (connection) await connection.rollback();
+
+        console.error('Update teacher error:', error.message);
+
+        res.status(500).json({
+            message: 'Unable to update teacher details'
+        });
+
+    } finally {
+        if (connection) connection.release();
+    }
+});
+
 
 
 // ======================================
